@@ -129,3 +129,18 @@ def test_feature_layer_falls_back_to_bounded_object_id_batches():
         "https://example.org/arcgis/rest/services/Places/FeatureServer/0",max_features=3)
     assert len(result["features"])==3
     assert [x["properties"]["OID"] for x in result["features"]]==[1,2,3]
+
+def test_esri_disjoint_outer_rings_become_multipolygon_and_holes_are_grouped():
+    from pxl2000.arcgis.features import _geojson_geometry
+    outer_a=[[0,0],[0,2],[2,2],[2,0],[0,0]]
+    hole_a=[[0.5,0.5],[1.5,0.5],[1.5,1.5],[0.5,1.5],[0.5,0.5]]
+    outer_b=[[3,0],[3,2],[5,2],[5,0],[3,0]]
+    result=_geojson_geometry({"rings":[outer_a,hole_a,outer_b]},"esriGeometryPolygon")
+    assert result["type"]=="MultiPolygon"
+    assert len(result["coordinates"])==2
+    assert len(result["coordinates"][0])==2
+
+def test_cli_arcgis_status_is_local_and_does_not_require_login(capsys):
+    from pxl2000.cli import main
+    assert main(["arcgis","status"])==0
+    assert "access token:" in capsys.readouterr().out
