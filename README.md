@@ -62,3 +62,33 @@ or bundled. WordNet LMF XML can be converted offline with
 `pxl2000.planning.lexicon.convert_oewn_lmf`. The endpoint performs lookup, not
 contextual sense selection; definitions are never merged. See
 [`docs/LEXICON_SOURCES.md`](docs/LEXICON_SOURCES.md) for data formats and provenance.
+
+
+## Short and long prompt-to-video renders
+
+The default planning budget is now **up to 120 seconds across 24 shots**. Set
+`STUDIO_MAX_SECONDS` and `STUDIO_MAX_SHOTS` to lower or raise that budget (the
+plan schema currently supports at most 24 shots). Every generated shot is kept within
+the selected model profile's per-shot frame limit; longer requests are split into
+sequential shots and assembled into one MP4. A supplied `duration_s` is treated as
+the target total duration, and the planner expands or trims its shot list to cover it.
+
+Example short render:
+
+```sh
+pxl2000 render "a red fox crossing a snowy forest" --duration 8 --name fox-short
+```
+
+Example longer render:
+
+```sh
+pxl2000 render "a red fox crossing a snowy forest" --duration 90 --name fox-long
+```
+
+For actual prompt-generated imagery, configure `STUDIO_BACKEND=diffusers`,
+`STUDIO_VIDEO_MODEL`, and a matching `STUDIO_VIDEO_PROFILE`. The
+`procedural` backend is a moving test pattern only; it is useful for checking
+camera, frame transport, encoding, and API behavior, not for semantic image generation.
+The output MP4 contains the rendered frames, and the JSON sidecar records the plan,
+camera, backend, frame count, duration, and timing. No model weights or dictionary
+corpora are bundled or fetched automatically.
