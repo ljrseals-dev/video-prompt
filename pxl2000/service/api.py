@@ -36,6 +36,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from ..planning.schema import Aspect, ShotPlan
+from ..planning.lexicon import DualLexicon
 from ..studio import Studio
 from ..video.recorder import Cancelled
 from ..video.settings import PRESETS
@@ -217,7 +218,7 @@ def create_app(studio: Studio, purge_interval_s: float = PURGE_INTERVAL_S) -> Fa
         return {k: v.model_dump(include={"look", "width", "height", "fps", "light_level",
                                          "record_cassette"}) for k, v in PRESETS.items()}
 
-    @app.post("/v1/videos", status_code=202, dependencies=[Depends(auth)])
+    lexicon = DualLexicon.from_env()\n\n    @app.get("/v1/lexicon/{word}", dependencies=[Depends(auth)])\n    def lookup_lexicon(word: str):\n        try:\n            return lexicon.lookup(word)\n        except ValueError as exc:\n            raise HTTPException(422, str(exc)) from exc\n\n    @app.post("/v1/videos", status_code=202, dependencies=[Depends(auth)])
     def create_video(req: VideoRequest):
         if stop.is_set():
             raise HTTPException(503, "server is shutting down")
