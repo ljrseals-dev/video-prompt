@@ -290,3 +290,14 @@ See [Property, Design, Directory and Engineering Modules](docs/PROPERTY_DESIGN_D
 Professional directory records are limited to public work identity/contact channels. Residential
 addresses, personal phone numbers, family links, sensitive traits and private-person lookup are
 out of scope. Use licensed APIs, authorized feeds or operator-owned datasets only.
+
+
+## Photojournalism field guide
+
+The photojournalism field-guide configuration adds textbook editorial coverage for insurance documentation, investigative reporting, police public-information announcements, homicide news, and burger/food features. It uses a repeatable wide / medium / detail / context sequence with available-light realism, neutral color, source metadata and human editorial review.
+
+- Photojournalism Field Guide: docs/PHOTOJOURNALISM_FIELD_GUIDE.md
+- Machine-readable configuration: profiles/photojournalism_field_guide.json
+- Python API: pxl2000.photojournalism.detect_photojournalism() and direct_photojournalism_action()
+
+The guardrails prohibit fabricated evidence, quotes, official insignia and captions; require attribution for official statements; preserve the presumption of innocence; exclude graphic homicide imagery; protect private data; and require truthful food presentation. Generated imagery is illustrative only and must never be represented as authentic news photography or insurance evidence. This is prompt direction, not fact verification or an authenticated photojournalism workflow.
