@@ -27,6 +27,7 @@ import httpx
 from .schema import DEFAULT_NEGATIVE, PlanRequest, ShotPlan, sanitize
 from ..cinematography import direct_documentary_action, direct_sports_action
 from ..photojournalism import direct_photojournalism_action
+from ..camera_subjects import direct_camera_subject_action
 
 log = logging.getLogger(__name__)
 
@@ -134,7 +135,7 @@ class RuleBasedPlanner(Planner):
         raw = {
             "title": req.prompt[:60], "preset": preset, "aspect": aspect,
             "negative_prompt": DEFAULT_NEGATIVE,
-            "shots": [{"prompt": direct_photojournalism_action(direct_documentary_action(direct_sports_action(req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)], i), i), i),
+            "shots": [{"prompt": direct_camera_subject_action(direct_photojournalism_action(direct_documentary_action(direct_sports_action(req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)], i), i), i), i),
                        "duration_s": each, "light_level": light,
                        "note": "rule-based continuity beat" if i else "rule-based opening shot"}
                       for i in range(n)],
