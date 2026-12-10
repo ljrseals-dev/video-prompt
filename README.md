@@ -222,3 +222,20 @@ The current foundation does not perform OAuth, download imagery, acquire elevati
 run building/vegetation occlusion, export engine scenes, or control a renderer. Coordinate
 transforms are local-area approximations; preserve WKIDs, vertical datums, units and licensing
 metadata. Terrain visibility returns unknown where grid coverage is incomplete.
+
+
+## Property, design, engineering and directory modules
+
+The industry registry covers commercial real-estate listings, property/3D model asset references,
+fashion collections, architecture blueprint registers, multi-discipline engineering projects,
+Yellow Pages-style public business listings, and a privacy-limited White Pages-style professional
+directory. These are validated data contracts and module boundaries; no live listing provider,
+CAD/BIM engine, fashion simulation, or people-search provider is connected.
+
+- `pxl2000 industry modules` — list modules and current implementation state.
+- `pxl2000 industry policy` — show provider licensing and privacy rules.
+
+See [Property, Design, Directory and Engineering Modules](docs/PROPERTY_DESIGN_DIRECTORY_MODULES.md).
+Professional directory records are limited to public work identity/contact channels. Residential
+addresses, personal phone numbers, family links, sensitive traits and private-person lookup are
+out of scope. Use licensed APIs, authorized feeds or operator-owned datasets only.
