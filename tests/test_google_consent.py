@@ -8,7 +8,7 @@ def test_registry_has_all_requested_service_families():
             "drive_file","drive_metadata","cloud_storage"} <= keys
 
 def test_no_consent_by_default():
-    assert consent_granted("youtube_upload", {})
+    assert not consent_granted("youtube_upload", {})
     # Empty environment does not grant anything.
     assert not consent_granted("youtube_upload", {"PXL_CONSENT_YOUTUBE_UPLOAD":"false"})
     with pytest.raises(GoogleConsentError):
