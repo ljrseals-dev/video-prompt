@@ -171,3 +171,19 @@ Do not put secrets, API keys or credentials in the manifest.
 8. **Production UI:** timeline and review tools after APIs stabilize.
 
 No stage is complete merely because its schema or documentation exists. Each stage requires unit tests, integration tests with a real local checkpoint where applicable, and a written NOT RUN record where hardware/model evidence is unavailable.
+
+
+## Implemented production foundations (data contracts)
+
+The current branch adds the following tested-by-design foundations; CI evidence is tracked separately and must be checked against the latest head before claiming tests passed:
+
+- `pxl2000.storyboard`: stable shot cards, ordering, validation and JSON round-trip.
+- `pxl2000.continuity`: explicit entity/shot state ledger and missing-state diagnostics. It does not inspect rendered pixels.
+- `pxl2000.trajectory`: validated 3D pose/trajectory records. `renderer_controlled` is a declared mode only; no renderer consumes it yet.
+- `pxl2000.model_registry`: local capability manifests and opt-in SHA-256 checks. It does not download, install, or load models.
+- `pxl2000.timeline`: edit decision list primitives and timeline duration calculation. It does not render or mux clips.
+- `pxl2000.audio`: audio track/mix-plan metadata. It does not synthesize, process, or mix audio.
+- `pxl2000.provenance`: versioned render metadata and streaming local SHA-256 helper. Existing render paths are not yet all wired to emit this schema.
+- `pxl2000.quality`: local ffprobe-based technical inspection. Perceptual, temporal, sports, and audio QA are not implemented by this helper.
+
+The modules intentionally use explicit contracts so later renderers and UI layers can integrate without pretending that schemas alone deliver the underlying capability.
