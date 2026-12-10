@@ -3,7 +3,8 @@
 - Prefer public, attribution-compliant services for prototypes; use organization-controlled
   ArcGIS Online or Enterprise layers for private production data.
 - Configure only HTTPS service endpoints and keep bearer tokens in a secret manager or
-  process environment.
+  process environment. The REST client sends explicit tokens in the Authorization header,
+  never as query parameters.
 - The initial REST client accepts an explicit token and does not implement OAuth, token
   refresh, interactive login, or user impersonation.
 - Never commit access tokens, portal passwords, client secrets or private location datasets.
