@@ -218,6 +218,27 @@ def cmd_jobs(a) -> int:
     return 0
 
 
+def _optics_args(a):
+    args = [a.action]
+    if a.action == "period": args.append(str(a.year if a.year is not None else a.value))
+    elif a.action == "camera": args.append(a.value or "")
+    elif a.action == "cameras":
+        if a.medium: args += ["--medium", a.medium]
+        if a.use: args += ["--use", a.use]
+        if a.year is not None: args += ["--year", str(a.year)]
+    elif a.action == "fov":
+        if a.focal is None: raise SystemExit("optics fov requires --focal")
+        args += ["--focal", str(a.focal)]
+        if a.camera: args += ["--camera", a.camera]
+        else: args += ["--sensor-width", str(a.sensor_width), "--sensor-height", str(a.sensor_height)]
+    elif a.action == "rig":
+        if not a.camera or not a.mount: raise SystemExit("optics rig requires --camera and --mount")
+        args += ["--camera", a.camera, "--mount", a.mount]
+        for value in a.accessory: args += ["--accessory", value]
+        for value in a.filter: args += ["--filter", value]
+    return args
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="pxl2000", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -271,6 +292,21 @@ def main(argv=None) -> int:
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=lambda a: __import__("pxl2000.director_assistant", fromlist=["main"]).main(
         a.question + (["--json"] if a.json else [])))
+
+    p = sub.add_parser("optics", help="browse camera heritage, lenses, filters and rigs")
+    p.add_argument("action", choices=["cameras", "period", "camera", "lenses", "filters", "accessories", "fov", "rig"])
+    p.add_argument("value", nargs="?")
+    p.add_argument("--medium")
+    p.add_argument("--use")
+    p.add_argument("--year", type=int)
+    p.add_argument("--camera")
+    p.add_argument("--focal", type=float)
+    p.add_argument("--sensor-width", type=float, default=36.0)
+    p.add_argument("--sensor-height", type=float, default=24.0)
+    p.add_argument("--mount")
+    p.add_argument("--accessory", action="append", default=[])
+    p.add_argument("--filter", action="append", default=[])
+    p.set_defaults(fn=lambda a: __import__("pxl2000.optics", fromlist=["main"]).main(_optics_args(a)))
 
     p = sub.add_parser("models")
     p.add_argument("action", choices=["fetch", "manifest", "verify"])
