@@ -230,7 +230,7 @@ Then explicitly sign in:
 
 Feature ingestion and scene export:
 
-    pxl2000 arcgis ingest --buildings-url "https://host/arcgis/rest/services/Buildings/FeatureServer/0" --roads-url "https://host/arcgis/rest/services/Roads/FeatureServer/0" --origin-lon -89.4 --origin-lat 35.1 --origin-alt 0 --vertical-datum "verified source datum" --out production-scene.json --scout-out camera-scout.json
+    pxl2000 arcgis ingest --buildings-url "https://host/arcgis/rest/services/Buildings/FeatureServer/0" --roads-url "https://host/arcgis/rest/services/Roads/FeatureServer/0" --origin-lon -89.4 --origin-lat 35.1 --origin-alt 0 --vertical-datum "verified source datum" --height-field HEIGHT_M --height-unit m --out production-scene.json --engine-target game_engine_docs --engine-out engine-scene.json --scout-out camera-scout.json
 
 Elevation point input JSON uses a points array of [longitude, latitude] pairs. Terrain-check input
 contains origin, grid dimensions, observer and target in local ENU metres. Viewshed observers
