@@ -22,7 +22,7 @@ LIFE_JOURNEY_DIRECTORS = {
         "guardrails": "show education as earned progression without implying a real degree, institution or credential; keep dates, school names and research claims fictional unless supplied by the user",
     },
     "work": {
-        "terms": ("at work", "workplace", "professional work", "career", "office", "job site", "meeting", "colleague"),
+        "terms": ("at work", "work", "workplace", "professional work", "career", "office", "job site", "meeting", "colleague"),
         "approach": "observational first-person professional life with purposeful, competent work and natural interaction",
         "coverage": ("first-person arrival and workspace orientation with hands and tools visible",
                      "over-shoulder task view showing the work process without exposing private screens or records",
@@ -64,7 +64,7 @@ LIFE_JOURNEY_DIRECTORS = {
                      "medium cinematic portrait in historically inspired, non-combat Templar-style mantle or simple cross insignia, clearly presented as costume and allegory",
                      "symbolic act of service such as helping a neighbor, mentoring a student or volunteering, with no weapon use",
                      "wide contemplative closing image at sunrise, armor set aside and focus on faith, family and peaceful responsibility"),
-        "guardrails": "keep the imagery explicitly fictional or symbolic, not a claim of historical membership or authority; no religious supremacy, persecution, extremist symbolism or glorification of violence; respect other faiths",
+        "guardrails": "keep the imagery explicitly fictional or symbolic, not a claim of historical membership or authority; no religious supremacy or persecution; no extremist symbolism; no glorification of violence; respect other faiths",
     },
 }
 
