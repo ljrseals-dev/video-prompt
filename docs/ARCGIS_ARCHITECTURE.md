@@ -80,6 +80,34 @@ raster tiles or full BIM semantics; a native SceneServer/3D Object adapter remai
 All live requests are initiated by an explicit CLI command. Elevation and viewshed operations can
 consume service credits. No request is made automatically during prompt planning or rendering.
 
+### Input file examples
+
+Point elevation request (the CLI prints only metadata/count; elevation values are never written):
+
+    {"points":[[-89.4,35.1],[-89.401,35.101]],"relative_to":"meanSeaLevel"}
+
+Terrain-check request. Observer and target are local ENU metres relative to origin; the grid
+covers a centered rectangle around that origin and must use the same vertical datum:
+
+    {
+      "origin":{"longitude_deg":-89.4,"latitude_deg":35.1,"altitude_m":80},
+      "relative_to":"meanSeaLevel",
+      "grid":{"width_m":500,"height_m":500,"columns":10,"rows":10},
+      "observer":[-20,0,5],
+      "target":[200,0,5],
+      "samples":64,
+      "clearance_m":1
+    }
+
+Viewshed observer request:
+
+    {"observers":[[-89.4,35.1],[-89.401,35.101]]}
+
+The elevation grid is limited to 100 in-memory samples and 50 km per horizontal dimension.
+The point elevation service has its own 50 km bounding-span limit. The 10m, 24m and 30m
+viewshed resolutions are limited to a 15 km maximum distance; the service may select coarser
+coverage depending on location and requested distance.
+
 ## Coordinate and engine conventions
 
 GIS source coordinates are not game-engine coordinates. The scene contains both local ENU
