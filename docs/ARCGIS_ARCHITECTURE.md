@@ -46,11 +46,12 @@ pagination is unavailable, it retrieves bounded object-ID batches. It never edit
 The default output spatial reference is WKID 4326; the source WKID is retained as provenance.
 Large layers are truncated at the configured max_features limit and flagged in output metadata.
 
-The first normalization supports point, multipoint, polyline and polygon EsriJSON. It does not
-currently decode multipatch/3D Object Scene Layer binary payloads, textures, material resources,
-true curves, raster tiles or full BIM semantics. Use FeatureServer polygon footprints and
-attributes for this first building geometry path; use an authorized SceneServer/3D Object layer
-adapter as a distinct future implementation.
+The first normalization supports point, multipoint, polyline and polygon EsriJSON. If the operator
+selects a numeric building-height attribute and its units, polygon footprints are extruded into
+parametric 3D shells with wall quads and preserved roof/base rings. Roof triangulation is left to
+the engine adapter. This is not photogrammetric geometry or a true roof model. It does not yet
+decode multipatch/3D Object Scene Layer I3S payloads, textures, material resources, true curves,
+raster tiles or full BIM semantics; a native SceneServer/3D Object adapter remains future work.
 
 ## OAuth and credentials
 
@@ -69,7 +70,7 @@ adapter as a distinct future implementation.
 - pxl2000 arcgis login
 - pxl2000 arcgis sources
 - pxl2000 arcgis inspect HTTPS_LAYER_OR_SERVICE_URL
-- pxl2000 arcgis ingest --buildings-url URL --roads-url URL --origin-lon LON --origin-lat LAT --vertical-datum DATUM --out scene.json [--scout-out scout.json]
+- pxl2000 arcgis ingest --buildings-url URL --roads-url URL --origin-lon LON --origin-lat LAT --vertical-datum DATUM --out scene.json [--height-field FIELD --height-unit m|ft|cm] [--engine-out engine-scene.json --engine-target game_engine_docs|modern_cinema] [--scout-out scout.json]
 - pxl2000 arcgis elevation --points-file points.json
 - pxl2000 arcgis terrain-check --points-file terrain_request.json
 - pxl2000 arcgis viewshed-submit --observers-file observers.json
