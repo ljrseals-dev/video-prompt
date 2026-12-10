@@ -1,4 +1,4 @@
-"""GeoJSON-to-local-ENU normalization and game-engine camera-scout handoff."""
+"""GeoJSON-to-local-ENU normalization, 3D building shells and camera-scout handoff."""
 from __future__ import annotations
 import json, math
 from pathlib import Path
@@ -28,11 +28,46 @@ def normalize_feature_collection(collection: dict, frame: LocalFrame, *, source_
     return {"type":"FeatureCollection","features":out,
         "source":{"label":source_label,"source_metadata":collection.get("pxl2000_source",{})}}
 
+def _extrude_buildings(buildings: dict, height_field: str, height_unit: str) -> list[dict]:
+    factors={"m":1.0,"ft":0.3048,"cm":0.01}
+    if height_unit not in factors: raise ValueError("height_unit must be m, ft or cm")
+    models=[]
+    for index,feature in enumerate(buildings["features"]):
+        geometry=feature.get("geometry") or {}
+        kind=geometry.get("type")
+        coords=geometry.get("coordinates")
+        polygons=coords if kind=="MultiPolygon" else [coords] if kind=="Polygon" else []
+        if not polygons: continue
+        props=feature.get("properties") or {}
+        try: height=float(props.get(height_field))*factors[height_unit]
+        except (TypeError,ValueError): continue
+        if not math.isfinite(height) or height<=0: continue
+        walls=[]; roof_rings=[]; base_rings=[]
+        for polygon in polygons:
+            for ring in polygon:
+                if len(ring)<4: continue
+                base=[list(point) for point in ring]
+                top=[[point[0],point[1],point[2]+height] for point in ring]
+                base_rings.append(_enu_to_engine(base))
+                roof_rings.append(_enu_to_engine(top))
+                for j in range(len(ring)-1):
+                    walls.append(_enu_to_engine([ring[j],ring[j+1],top[j+1],top[j]]))
+        if not roof_rings: continue
+        models.append({"asset_id":str(props.get("OBJECTID") or props.get("objectid") or index),
+            "name":str(props.get("name") or props.get("building_name") or f"building_{index}"),
+            "geometry_type":"parametric_extruded_building_shell",
+            "height_m":height,"base_rings":base_rings,"roof_rings":roof_rings,"wall_quads":walls,
+            "coordinate_system":"right_handed_y_up_meters",
+            "roof_triangulation":"deferred_to_engine_adapter; ring topology and holes preserved"})
+    return models
+
 def build_scene(buildings: dict, roads: dict, frame: LocalFrame, *,
-                vertical_datum: str, scene_name: str = "ArcGIS production scene") -> dict:
+                vertical_datum: str, scene_name: str = "ArcGIS production scene",
+                height_field: str | None = None, height_unit: str = "m") -> dict:
     if not vertical_datum.strip(): raise ValueError("vertical_datum must be explicit")
     b=normalize_feature_collection(buildings,frame,source_label="buildings")
     r=normalize_feature_collection(roads,frame,source_label="roads")
+    building_models=_extrude_buildings(b,height_field,height_unit) if height_field else []
     engine_layers=[]
     for layer in (b,r):
         engine_features=[]
@@ -56,7 +91,7 @@ def build_scene(buildings: dict, roads: dict, frame: LocalFrame, *,
             "engine_profiles":["game_engine_docs","modern_cinema"]},
         "layers":[{"id":"buildings","kind":"building_geometry","data":b},
                   {"id":"roads","kind":"road_centerlines","data":r}],
-        "engine_layers":engine_layers,
+        "engine_layers":engine_layers,"building_models":building_models,
         "provenance":{"elevation_policy":"do not persist Esri Elevation service point responses",
                       "source_attribution_required":True}}
 
