@@ -45,6 +45,17 @@ safe margins and apparent subject scale, checks camera-to-target segment interse
 against supplied spherical obstacles, and ranks deterministic candidate families.
 Lower score is better. Hard constraint failures are demoted.
 
+## Optional authenticated HTTP endpoints
+
+When the existing FastAPI service is enabled, the same local capabilities are available:
+
+- `POST /v1/camera/scout` with JSON body `{"scene": {...}}` returns ranked camera candidates.
+- `POST /v1/director/ask` with JSON body `{"question": "..." }` returns craft guidance.
+
+Both routes use the service's existing API-key dependency when `STUDIO_API_KEY` is configured.
+The scout runs synchronously on CPU and does not queue or render a video. Keep the service on
+loopback unless the API key and deployment network controls are configured.
+
 ## Evidence boundaries
 
 - Subject positions, radii, importance, and obstacles must be supplied by the caller.
