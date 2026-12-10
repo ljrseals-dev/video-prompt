@@ -1,0 +1,913 @@
+{
+  "schema_version": 1,
+  "catalog_title": "PXL Director Camera Heritage and Digital Cinema Catalog",
+  "data_policy": "Documented camera identity is separate from artistic emulation. Historical and family-level records are labeled; approximate film gates are not camera-specific measurements.",
+  "sources": [
+    {
+      "id": "arri_alexa35",
+      "url": "https://www.arri.com/en/camera-systems/cameras/alexa-35"
+    },
+    {
+      "id": "arri_alexa65",
+      "url": "https://www.arri.com/en/camera-systems/cameras/alexa-65"
+    },
+    {
+      "id": "sony_venice2",
+      "url": "https://www.sonycine.com/venice2"
+    },
+    {
+      "id": "red_vraptor",
+      "url": "https://www.red.com/v-raptor"
+    },
+    {
+      "id": "blackmagic_ursa",
+      "url": "https://www.blackmagicdesign.com/products/blackmagicursacine"
+    },
+    {
+      "id": "panavision",
+      "url": "https://www.panavision.com/"
+    },
+    {
+      "id": "arri_history",
+      "url": "https://www.arri.com/en/company/history"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "bell_howell_2709",
+      "name": "Bell & Howell 2709",
+      "manufacturer": "Bell & Howell",
+      "era_start": 1912,
+      "era_end": 1950,
+      "medium": "35mm film",
+      "sensor_format": "film_35mm",
+      "mounts": [
+        "historical_bh"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "silent_era",
+        "studio"
+      ],
+      "spec_status": "historical_reference",
+      "look_profile": "silent_era_35mm",
+      "source_ids": [
+        "arri_history"
+      ]
+    },
+    {
+      "id": "mitchell_bnc",
+      "name": "Mitchell BNC",
+      "manufacturer": "Mitchell Camera",
+      "era_start": 1930,
+      "era_end": 1970,
+      "medium": "35mm film",
+      "sensor_format": "film_35mm",
+      "mounts": [
+        "historical_mitchell"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "studio",
+        "classic_hollywood"
+      ],
+      "spec_status": "historical_reference",
+      "look_profile": "classic_studio_35mm",
+      "source_ids": [
+        "panavision"
+      ]
+    },
+    {
+      "id": "arri_35_ii",
+      "name": "ARRIFLEX 35 II",
+      "manufacturer": "ARRI",
+      "era_start": 1946,
+      "era_end": 1985,
+      "medium": "35mm film",
+      "sensor_format": "film_35mm",
+      "mounts": [
+        "ARRI_standard",
+        "ARRI_bayonet"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "portable_film",
+        "documentary"
+      ],
+      "spec_status": "historical_reference",
+      "look_profile": "portable_35mm",
+      "source_ids": [
+        "arri_history"
+      ]
+    },
+    {
+      "id": "arri_16sr",
+      "name": "ARRIFLEX 16SR",
+      "manufacturer": "ARRI",
+      "era_start": 1975,
+      "era_end": 2005,
+      "medium": "16mm film",
+      "sensor_format": "film_16mm",
+      "mounts": [
+        "ARRI_bayonet",
+        "PL"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "documentary",
+        "television"
+      ],
+      "spec_status": "historical_reference",
+      "look_profile": "16mm_documentary",
+      "source_ids": [
+        "arri_history"
+      ]
+    },
+    {
+      "id": "aaton_xtr",
+      "name": "Aaton XTR family",
+      "manufacturer": "Aaton",
+      "era_start": 1980,
+      "era_end": 2010,
+      "medium": "16mm film",
+      "sensor_format": "film_16mm",
+      "mounts": [
+        "PL",
+        "Aaton"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "documentary",
+        "handheld"
+      ],
+      "spec_status": "family_level_reference",
+      "look_profile": "16mm_verite"
+    },
+    {
+      "id": "panavision_panaflex",
+      "name": "Panavision Panaflex family",
+      "manufacturer": "Panavision",
+      "era_start": 1972,
+      "era_end": 2015,
+      "medium": "35mm film",
+      "sensor_format": "film_35mm",
+      "mounts": [
+        "Panavision_PV"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "studio",
+        "anamorphic"
+      ],
+      "spec_status": "family_level_reference",
+      "look_profile": "panavision_35mm",
+      "source_ids": [
+        "panavision"
+      ]
+    },
+    {
+      "id": "arri_arricam",
+      "name": "ARRICAM ST / LT",
+      "manufacturer": "ARRI",
+      "era_start": 2000,
+      "era_end": 2020,
+      "medium": "35mm film",
+      "sensor_format": "film_35mm",
+      "mounts": [
+        "PL"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "studio",
+        "feature_film"
+      ],
+      "spec_status": "historical_reference",
+      "look_profile": "modern_35mm",
+      "source_ids": [
+        "arri_history"
+      ]
+    },
+    {
+      "id": "panavision_system65",
+      "name": "Panavision System 65",
+      "manufacturer": "Panavision",
+      "era_start": 1990,
+      "era_end": 2020,
+      "medium": "65mm film negative",
+      "sensor_format": "film_65mm",
+      "mounts": [
+        "Panavision_65"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "large_format",
+        "feature_film"
+      ],
+      "spec_status": "family_level_reference",
+      "look_profile": "large_format_film",
+      "source_ids": [
+        "panavision"
+      ]
+    },
+    {
+      "id": "imax_15perf",
+      "name": "IMAX 15-perforation 70mm system",
+      "manufacturer": "IMAX",
+      "era_start": 1970,
+      "era_end": 2026,
+      "medium": "15-perf 70mm film",
+      "sensor_format": "film_15perf_70mm",
+      "mounts": [
+        "IMAX_system"
+      ],
+      "recording": [
+        "photochemical_negative"
+      ],
+      "use": [
+        "imax",
+        "large_format"
+      ],
+      "spec_status": "system_level_reference",
+      "look_profile": "imax_large_format"
+    },
+    {
+      "id": "arri_alexa35",
+      "name": "ARRI ALEXA 35",
+      "manufacturer": "ARRI",
+      "era_start": 2022,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "super35",
+      "sensor_width_mm": 27.99,
+      "sensor_height_mm": 19.22,
+      "mounts": [
+        "LPL",
+        "PL"
+      ],
+      "recording": [
+        "ARRIRAW",
+        "Apple ProRes"
+      ],
+      "use": [
+        "feature_film",
+        "television",
+        "commercial",
+        "documentary"
+      ],
+      "spec_status": "manufacturer_profile",
+      "look_profile": "alexa35_clean",
+      "source_ids": [
+        "arri_alexa35"
+      ]
+    },
+    {
+      "id": "arri_alexa65",
+      "name": "ARRI ALEXA 65",
+      "manufacturer": "ARRI",
+      "era_start": 2014,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "large_format",
+      "sensor_width_mm": 54.12,
+      "sensor_height_mm": 25.59,
+      "mounts": [
+        "LPL"
+      ],
+      "recording": [
+        "ARRIRAW"
+      ],
+      "use": [
+        "large_format",
+        "feature_film"
+      ],
+      "spec_status": "manufacturer_profile",
+      "look_profile": "alexa_large_format",
+      "source_ids": [
+        "arri_alexa65"
+      ]
+    },
+    {
+      "id": "sony_venice2",
+      "name": "Sony VENICE 2",
+      "manufacturer": "Sony",
+      "era_start": 2022,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "full_frame",
+      "sensor_width_mm": 35.9,
+      "sensor_height_mm": 24,
+      "mounts": [
+        "PL",
+        "E"
+      ],
+      "recording": [
+        "X-OCN",
+        "Apple ProRes"
+      ],
+      "use": [
+        "feature_film",
+        "television",
+        "documentary"
+      ],
+      "spec_status": "manufacturer_profile",
+      "look_profile": "venice2_filmic",
+      "source_ids": [
+        "sony_venice2"
+      ]
+    },
+    {
+      "id": "red_vraptor",
+      "name": "RED V-RAPTOR",
+      "manufacturer": "RED",
+      "era_start": 2021,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "large_format",
+      "sensor_width_mm": 40.96,
+      "sensor_height_mm": 21.6,
+      "mounts": [
+        "PL",
+        "RF"
+      ],
+      "recording": [
+        "REDCODE_RAW"
+      ],
+      "use": [
+        "feature_film",
+        "commercial"
+      ],
+      "spec_status": "manufacturer_profile",
+      "look_profile": "red_raw",
+      "source_ids": [
+        "red_vraptor"
+      ]
+    },
+    {
+      "id": "panavision_dxl2",
+      "name": "Panavision DXL2",
+      "manufacturer": "Panavision",
+      "era_start": 2018,
+      "era_end": 2024,
+      "medium": "Digital",
+      "sensor_format": "large_format",
+      "sensor_width_mm": 40.96,
+      "sensor_height_mm": 21.6,
+      "mounts": [
+        "Panavision_PV"
+      ],
+      "recording": [
+        "RED_RAW"
+      ],
+      "use": [
+        "feature_film",
+        "large_format"
+      ],
+      "spec_status": "system_level_reference",
+      "look_profile": "panavision_dxl",
+      "source_ids": [
+        "panavision"
+      ]
+    },
+    {
+      "id": "blackmagic_ursa_cine",
+      "name": "Blackmagic URSA Cine family",
+      "manufacturer": "Blackmagic Design",
+      "era_start": 2024,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "large_format",
+      "sensor_width_mm": 35.64,
+      "sensor_height_mm": 23.32,
+      "mounts": [
+        "PL",
+        "LPL",
+        "EF"
+      ],
+      "recording": [
+        "Blackmagic RAW"
+      ],
+      "use": [
+        "feature_film",
+        "independent"
+      ],
+      "spec_status": "family_level_manufacturer_profile",
+      "look_profile": "braw_cinema",
+      "source_ids": [
+        "blackmagic_ursa"
+      ]
+    },
+    {
+      "id": "sony_fx9",
+      "name": "Sony FX9",
+      "manufacturer": "Sony",
+      "era_start": 2019,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "full_frame",
+      "sensor_width_mm": 35.7,
+      "sensor_height_mm": 18.8,
+      "mounts": [
+        "E"
+      ],
+      "recording": [
+        "XAVC-I",
+        "RAW_output"
+      ],
+      "use": [
+        "documentary",
+        "broadcast"
+      ],
+      "spec_status": "manufacturer_family_reference",
+      "look_profile": "fx9_documentary"
+    },
+    {
+      "id": "canon_c500mk2",
+      "name": "Canon EOS C500 Mark II",
+      "manufacturer": "Canon",
+      "era_start": 2019,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "full_frame",
+      "sensor_width_mm": 38.1,
+      "sensor_height_mm": 20.1,
+      "mounts": [
+        "EF",
+        "PL"
+      ],
+      "recording": [
+        "Cinema_RAW_Light",
+        "XF-AVC"
+      ],
+      "use": [
+        "feature_film",
+        "documentary"
+      ],
+      "spec_status": "manufacturer_family_reference",
+      "look_profile": "canon_cinema"
+    },
+    {
+      "id": "phantom_high_speed",
+      "name": "Phantom high-speed camera family",
+      "manufacturer": "Vision Research",
+      "era_start": 2000,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "model_dependent",
+      "mounts": [
+        "model_dependent"
+      ],
+      "recording": [
+        "model_dependent"
+      ],
+      "use": [
+        "high_speed",
+        "sports",
+        "vfx"
+      ],
+      "spec_status": "family_level_reference",
+      "look_profile": "high_speed_clean"
+    },
+    {
+      "id": "gopro_action",
+      "name": "GoPro action camera family",
+      "manufacturer": "GoPro",
+      "era_start": 2004,
+      "era_end": 2026,
+      "medium": "Digital",
+      "sensor_format": "model_dependent",
+      "mounts": [
+        "fixed_or_adapter"
+      ],
+      "recording": [
+        "model_dependent"
+      ],
+      "use": [
+        "action",
+        "pov",
+        "underwater",
+        "sports"
+      ],
+      "spec_status": "family_level_reference",
+      "look_profile": "action_wide"
+    },
+    {
+      "id": "broadcast_eng",
+      "name": "ENG / shoulder broadcast camera class",
+      "manufacturer": "Multi-vendor class",
+      "era_start": 1980,
+      "era_end": 2026,
+      "medium": "Digital or tape video",
+      "sensor_format": "model_dependent",
+      "mounts": [
+        "B4",
+        "model_dependent"
+      ],
+      "recording": [
+        "tape",
+        "XDCAM",
+        "P2",
+        "file_based"
+      ],
+      "use": [
+        "broadcast",
+        "news",
+        "sports",
+        "documentary"
+      ],
+      "spec_status": "generic_class_not_single_model",
+      "look_profile": "broadcast_live"
+    }
+  ],
+  "sensor_formats": {
+    "film_16mm": {
+      "width_mm": 10.26,
+      "height_mm": 7.49,
+      "kind": "approximate_gate"
+    },
+    "film_35mm": {
+      "width_mm": 24.89,
+      "height_mm": 18.67,
+      "kind": "approximate_35mm_gate"
+    },
+    "film_65mm": {
+      "width_mm": 52.5,
+      "height_mm": 23,
+      "kind": "approximate_65mm_gate"
+    },
+    "film_15perf_70mm": {
+      "width_mm": 70,
+      "height_mm": 48.5,
+      "kind": "nominal_gate_approximation"
+    },
+    "super35": {
+      "width_mm": 24.89,
+      "height_mm": 18.66,
+      "kind": "reference_format"
+    },
+    "full_frame": {
+      "width_mm": 36,
+      "height_mm": 24,
+      "kind": "reference_format"
+    },
+    "large_format": {
+      "width_mm": 40,
+      "height_mm": 22,
+      "kind": "generic_reference_only"
+    }
+  },
+  "lens_profiles": [
+    {
+      "id": "spherical_prime",
+      "name": "Spherical prime",
+      "focal_lengths_mm": [
+        14,
+        18,
+        21,
+        25,
+        28,
+        32,
+        35,
+        40,
+        50,
+        65,
+        75,
+        85,
+        100,
+        135,
+        150,
+        200
+      ],
+      "mounts": [
+        "PL",
+        "LPL",
+        "EF",
+        "RF",
+        "E",
+        "ARRI_standard",
+        "Panavision_PV"
+      ]
+    },
+    {
+      "id": "anamorphic_prime",
+      "name": "Anamorphic prime",
+      "focal_lengths_mm": [
+        25,
+        32,
+        40,
+        50,
+        75,
+        100,
+        135
+      ],
+      "squeeze_options": [
+        1.33,
+        1.5,
+        1.8,
+        2
+      ],
+      "mounts": [
+        "PL",
+        "LPL",
+        "Panavision_PV"
+      ]
+    },
+    {
+      "id": "macro_probe",
+      "name": "Macro / probe",
+      "focal_lengths_mm": [
+        24,
+        35,
+        50
+      ],
+      "mounts": [
+        "PL",
+        "EF",
+        "RF",
+        "E"
+      ]
+    },
+    {
+      "id": "telephoto_zoom",
+      "name": "Telephoto zoom",
+      "focal_lengths_mm": [
+        70,
+        100,
+        200,
+        300,
+        400,
+        600
+      ],
+      "mounts": [
+        "PL",
+        "B4",
+        "EF",
+        "RF",
+        "E"
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "nd_03",
+      "name": "ND 0.3",
+      "type": "neutral_density",
+      "stops": 1
+    },
+    {
+      "id": "nd_06",
+      "name": "ND 0.6",
+      "type": "neutral_density",
+      "stops": 2
+    },
+    {
+      "id": "nd_09",
+      "name": "ND 0.9",
+      "type": "neutral_density",
+      "stops": 3
+    },
+    {
+      "id": "nd_12",
+      "name": "ND 1.2",
+      "type": "neutral_density",
+      "stops": 4
+    },
+    {
+      "id": "polarizer",
+      "name": "Circular polarizer",
+      "type": "polarizer",
+      "stops": 1.5
+    },
+    {
+      "id": "diffusion_1_8",
+      "name": "Diffusion 1/8",
+      "type": "diffusion",
+      "strength": 0.125
+    },
+    {
+      "id": "diffusion_1_4",
+      "name": "Diffusion 1/4",
+      "type": "diffusion",
+      "strength": 0.25
+    },
+    {
+      "id": "streak",
+      "name": "Streak filter",
+      "type": "creative_effect",
+      "strength": 0.5
+    },
+    {
+      "id": "graduated_nd",
+      "name": "Graduated ND",
+      "type": "graduated_neutral_density",
+      "stops": 2
+    }
+  ],
+  "accessories": [
+    {
+      "id": "matte_box",
+      "name": "Matte box",
+      "category": "lens_control"
+    },
+    {
+      "id": "follow_focus",
+      "name": "Follow focus",
+      "category": "focus_control"
+    },
+    {
+      "id": "wireless_fiz",
+      "name": "Wireless FIZ motor kit",
+      "category": "focus_control"
+    },
+    {
+      "id": "lens_support",
+      "name": "Lens support and 15/19mm rods",
+      "category": "rigging"
+    },
+    {
+      "id": "top_handle",
+      "name": "Top handle",
+      "category": "rigging"
+    },
+    {
+      "id": "shoulder_rig",
+      "name": "Shoulder rig",
+      "category": "stabilization"
+    },
+    {
+      "id": "gimbal",
+      "name": "3-axis gimbal",
+      "category": "stabilization"
+    },
+    {
+      "id": "dolly",
+      "name": "Dolly and track",
+      "category": "movement"
+    },
+    {
+      "id": "jib_crane",
+      "name": "Jib / crane",
+      "category": "movement"
+    },
+    {
+      "id": "remote_head",
+      "name": "Remote head",
+      "category": "movement"
+    },
+    {
+      "id": "underwater_housing",
+      "name": "Underwater housing",
+      "category": "protection"
+    },
+    {
+      "id": "anamorphic_adapter",
+      "name": "Anamorphic adapter",
+      "category": "optical"
+    }
+  ],
+  "periods": [
+    {
+      "id": "silent_era",
+      "label": "Silent-era production",
+      "start": 1910,
+      "end": 1929,
+      "camera_ids": [
+        "bell_howell_2709"
+      ]
+    },
+    {
+      "id": "studio_golden_age",
+      "label": "Studio-era Hollywood",
+      "start": 1930,
+      "end": 1959,
+      "camera_ids": [
+        "bell_howell_2709",
+        "mitchell_bnc"
+      ]
+    },
+    {
+      "id": "new_hollywood",
+      "label": "New Hollywood and portable film",
+      "start": 1960,
+      "end": 1979,
+      "camera_ids": [
+        "mitchell_bnc",
+        "arri_35_ii",
+        "arri_16sr",
+        "panavision_panaflex"
+      ]
+    },
+    {
+      "id": "late_film_era",
+      "label": "Late photochemical era",
+      "start": 1980,
+      "end": 2005,
+      "camera_ids": [
+        "arri_16sr",
+        "aaton_xtr",
+        "panavision_panaflex",
+        "arri_arricam",
+        "panavision_system65"
+      ]
+    },
+    {
+      "id": "digital_transition",
+      "label": "Film-to-digital transition",
+      "start": 2000,
+      "end": 2015,
+      "camera_ids": [
+        "arri_arricam",
+        "panavision_panaflex",
+        "panavision_system65"
+      ]
+    },
+    {
+      "id": "modern_digital",
+      "label": "Modern digital cinema",
+      "start": 2016,
+      "end": 2026,
+      "camera_ids": [
+        "arri_alexa35",
+        "arri_alexa65",
+        "sony_venice2",
+        "red_vraptor",
+        "panavision_dxl2",
+        "blackmagic_ursa_cine",
+        "sony_fx9",
+        "canon_c500mk2",
+        "phantom_high_speed"
+      ]
+    }
+  ],
+  "look_profiles": {
+    "silent_era_35mm": {
+      "grain": "pronounced",
+      "gate_weave": "subtle_to_moderate",
+      "highlight": "photochemical_rolloff",
+      "emulation_only": true
+    },
+    "classic_studio_35mm": {
+      "grain": "fine_to_moderate",
+      "gate_weave": "subtle",
+      "highlight": "film_print_rolloff",
+      "emulation_only": true
+    },
+    "16mm_documentary": {
+      "grain": "visible_fine",
+      "gate_weave": "subtle",
+      "highlight": "photochemical_rolloff",
+      "emulation_only": true
+    },
+    "modern_35mm": {
+      "grain": "fine",
+      "gate_weave": "subtle",
+      "highlight": "film_print_rolloff",
+      "emulation_only": true
+    },
+    "alexa35_clean": {
+      "grain": "off_by_default",
+      "gate_weave": "none",
+      "highlight": "log_display_transform",
+      "emulation_only": true
+    },
+    "alexa_large_format": {
+      "grain": "off_by_default",
+      "gate_weave": "none",
+      "highlight": "log_display_transform",
+      "emulation_only": true
+    },
+    "venice2_filmic": {
+      "grain": "off_by_default",
+      "gate_weave": "none",
+      "highlight": "log_display_transform",
+      "emulation_only": true
+    },
+    "large_format_film": {
+      "grain": "fine",
+      "gate_weave": "subtle",
+      "highlight": "photochemical_rolloff",
+      "emulation_only": true
+    },
+    "broadcast_live": {
+      "grain": "low",
+      "gate_weave": "none",
+      "highlight": "video_knee",
+      "emulation_only": true
+    }
+  }
+}

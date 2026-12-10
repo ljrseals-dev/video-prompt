@@ -41,12 +41,22 @@ from ..planning.planner import infer_duration_s
 from ..studio import Studio
 from ..video.recorder import Cancelled
 from ..video.settings import PRESETS
+from ..camera_math import scout_scene
+from ..director_assistant import answer as director_answer
 from .jobs import ACTIVE, TERMINAL, JobStore
 
 log = logging.getLogger(__name__)
 
 FILE_KINDS = {"master": "video/mp4", "cassette": "video/mp4", "sidecar": "application/json"}
 PURGE_INTERVAL_S = 3600.0
+
+
+class CameraScoutRequest(BaseModel):
+    scene: dict = Field(..., description="Explicit scene coordinates and optional camera candidates")
+
+
+class DirectorQuestion(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
 
 
 class VideoRequest(BaseModel):
@@ -218,6 +228,20 @@ def create_app(studio: Studio, purge_interval_s: float = PURGE_INTERVAL_S) -> Fa
     def presets():
         return {k: v.model_dump(include={"look", "width", "height", "fps", "light_level",
                                          "record_cassette"}) for k, v in PRESETS.items()}
+
+    @app.post("/v1/camera/scout", dependencies=[Depends(auth)])
+    def camera_scout(req: CameraScoutRequest):
+        try:
+            return scout_scene(req.scene)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise HTTPException(422, f"invalid scene input: {exc}") from exc
+
+    @app.post("/v1/director/ask", dependencies=[Depends(auth)])
+    def director_ask(req: DirectorQuestion):
+        try:
+            return director_answer(req.question)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     lexicon = DualLexicon.from_env()
 

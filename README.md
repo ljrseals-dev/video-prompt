@@ -1,17 +1,41 @@
-# PXL-2000 → Broadcast Camera → Video Generation Studio
+# PXL Director — Cinematic Video Production & Virtual Camera Studio
 
-The original PXL-2000-evolved 3CCD camera model, now the **virtual video camera** at the end of
-a generation pipeline. A video model (run fully offline) hands over frames; the camera shoots
-them through lens → dichroic prism → 3CCD (shot/read/dark noise, PRNU, QE, full well) →
-auto-gain → encoder, and writes **master** + optional PXL-2000 **cassette** copies as mp4.
+<p align="center">
+  <img src="docs/images/pxl-director-overview.svg" alt="PXL Director production pipeline" width="100%" />
+</p>
 
-```
-prompt ─► Planner (offline LLM or rules) ─► ShotPlan ─► VideoBackend (local diffusion model)
-                                                              │ frames
-                                  mp4 + sidecar json ◄─ Recorder ◄─ VideoCamera
-```
+**PXL Director** is an extensible prompt-to-video production toolkit combining cinematic shot planning, camera and optics knowledge, local generation backends, a virtual 3CCD camera pipeline, and reproducible media delivery.
 
-Needs no GPU or model to try: a built-in test-pattern backend runs the whole chain.
+It separates creative planning from rendering, makes model selection explicit, and preserves technical metadata alongside generated media. A built-in procedural backend exercises the pipeline without requiring a GPU or model weights.
+
+## Geospatial scene intelligence
+
+<p align="center">
+  <img src="docs/images/geospatial-camera-scout.svg" alt="ArcGIS geospatial ingestion and camera-scoring architecture" width="100%" />
+</p>
+
+The optional ArcGIS integration provides bounded, read-only terrain, building and road ingestion; local-coordinate scene normalization; elevation and viewshed analysis; scene interchange; and camera-scout obstacle proxies. Live services require an authorized ArcGIS application and configured service endpoints.
+
+## Capability map
+
+| Area | What it provides | Important boundary |
+|---|---|---|
+| Prompt and shot planning | Duration-aware shot plans, continuity and editorial structure | Planning cannot guarantee a model's visual output |
+| Cinematography | Lens language, camera movement, sports and documentary coverage | Prompt direction is not physical camera control |
+| Virtual camera | 3CCD-style image character, exposure and encoding pipeline | Creative emulation, not physical sensor calibration |
+| Generation backends | Procedural, file-based and optional local Diffusers integration | Model weights are configured separately |
+| CLI and service | Local commands and HTTP integration surfaces | Configure authentication and deployment controls |
+| Geospatial integration | ArcGIS elevation, feature layers, roads, buildings, viewshed and scene export | Live services require credentials; engine payloads are not native runtime bindings |
+
+| Production metadata | Shot cards, continuity, provenance, media inspection and timeline foundations | Not a complete non-linear editor or automated semantic QA system |
+
+## Project principles
+
+- **Local-first:** no model weights or data corpora are silently downloaded.
+- **Explicit configuration:** choose compatible model, accelerator and service settings.
+- **Reproducibility:** deterministic components and sidecar metadata support inspection.
+- **Provenance-aware:** distinguish source data, generated material and editorial intent.
+- **Honest boundaries:** documented foundations are not described as finished renderers or certified engineering tools.
 
 ## Quick start
 
@@ -21,7 +45,7 @@ python -m pxl2000 doctor
 python -m pxl2000 render "a lighthouse at dusk" -o out --duration 3 --preset broadcast_dual
 python -m pxl2000 render "1987 pixelvision birthday party" -o out_pxl --duration 3
 python -m pxl2000 shoot some_clip.mp4 -o out --preset pxl2000      # camera as post-process
-python -m pytest                                                   # 108 tests
+python -m pytest                                                   # run the test suite
 ```
 
 Real generation + offline LLM: see **docs/OFFLINE_MODELS.md**. System design, API and how to plug
@@ -63,10 +87,12 @@ or bundled. WordNet LMF XML can be converted offline with
 contextual sense selection; definitions are never merged. See
 [`docs/LEXICON_SOURCES.md`](docs/LEXICON_SOURCES.md) for data formats and provenance.
 
-
 ## Short and long prompt-to-video renders
 
-The default planning budget is now **up to 120 seconds across 24 shots**. Prompts that say\n"short clip/video" default to 8 seconds, "medium clip/video" to 30 seconds, and\n"long clip/video" to 90 seconds; numeric durations such as "12 seconds" or\n"2-minute video" are parsed directly. An explicit CLI/API duration always takes priority. Set
+The default planning budget is now **up to 120 seconds across 24 shots**. Prompts that say
+"short clip/video" default to 8 seconds, "medium clip/video" to 30 seconds, and
+"long clip/video" to 90 seconds; numeric durations such as "12 seconds" or
+"2-minute video" are parsed directly. An explicit CLI/API duration always takes priority. Set
 `STUDIO_MAX_SECONDS` and `STUDIO_MAX_SHOTS` to lower or raise that budget (the
 plan schema currently supports at most 24 shots). Every generated shot is kept within
 the selected model profile's per-shot frame limit; longer requests are split into
@@ -93,7 +119,6 @@ The output MP4 contains the rendered frames, and the JSON sidecar records the pl
 camera, backend, frame count, duration, and timing. No model weights or dictionary
 corpora are bundled or fetched automatically.
 
-
 ## Diffusers install and cinematic camera skills
 
 Install a PyTorch wheel that matches the host OS, Python version, and CUDA/ROCm/CPU target first; the project intentionally does not guess the accelerator wheel index:
@@ -109,17 +134,13 @@ For an offline host, stage all compatible wheels on a connected machine with `pi
 
 See [Cinematic Camera Movement Skills](docs/CINEMATIC_CAMERA_MOVEMENT_SKILLS.md) for dolly, truck, pan/tilt, crane, orbit, gimbal, handheld, aerial, rack-focus, continuity, and ready-to-use shot recipes. These are prompt skills for the video model, not a geometric camera-control engine; verify actual motion with your checkpoint.
 
-
 ## Cinematic Director and sports action
 
-The deterministic planner now recognizes sports-action prompts for basketball, American football, soccer, baseball, hockey, tennis, motorsport, combat sports, gymnastics, skateboarding, and track & field. It adds sport-specific coverage beats, camera movement, broadcast lens language, and continuity constraints while preserving the user's original prompt. This is prompt direction; it does not provide live sports data, athlete tracking, geometric camera control, or guaranteed biomechanical correctness.
+The deterministic planner recognizes sports-action prompts for basketball, American football, soccer, baseball, hockey, tennis, motorsport, combat sports, gymnastics, skateboarding, and track & field. It adds sport-specific coverage beats, camera movement, broadcast lens language, and continuity constraints while preserving the user's original prompt. This is prompt direction; it does not provide live sports data, athlete tracking, geometric camera control, or guaranteed biomechanical correctness.
 
 - [Cinematic camera movement skills](docs/CINEMATIC_CAMERA_MOVEMENT_SKILLS.md)
 - [Cinematic Director architecture and delivery gates](docs/CINEMATIC_DIRECTOR_ARCHITECTURE.md)
 - Python API: `pxl2000.cinematography.detect_sport()` and `direct_sports_action()`.
-
-The architecture document also specifies the planned storyboard, continuity ledger, camera trajectory, model capability registry, timeline/audio workflow, quality gates, resource management, and reproducibility manifest. Those are staged engineering targets; do not treat the specification as implementation evidence.
-
 
 ## Documentary camera direction
 
@@ -135,17 +156,137 @@ These are broad documentary conventions, not official presets or a claim to repr
 
 See [Documentary Camera Skills](docs/DOCUMENTARY_CAMERA_SKILLS.md). The Python API exposes `detect_documentary()` and `direct_documentary_action()` from `pxl2000.cinematography`.
 
-
 ## Production pipeline foundations
 
-The branch now includes serializable Python foundations for:
-- Storyboard shot cards with stable IDs, ordering, approval flags, and JSON import/export.
-- A continuity ledger for character/prop/location state and missing-state reports.
-- Typed camera trajectory points with coordinate declarations, normalized quaternion validation, and explicit `prompt_only`, `renderer_controlled`, or approximation modes.
-- An offline model capability registry with explicit local paths and optional SHA-256 verification of declared checkpoint files.
-- A non-rendering edit timeline for clip placement and duration calculation.
-- Audio track/mix-plan metadata for dialogue, narration, ambience, foley, music and effects.
-- Render provenance metadata and local file hashing.
-- A technical media inspection helper that invokes local `ffprobe` when available.
+The branch includes serializable foundations for storyboard shot cards, continuity ledgers, typed camera trajectories, offline model capability metadata, edit timelines, audio plans, provenance hashes, and technical media inspection. These are data contracts and local utilities, not yet a connected end-to-end editor, audio mixer, subject tracker, visual continuity detector, or geometric camera renderer.
 
-These are data contracts and local utilities, not yet a connected end-to-end editor, audio mixer, model marketplace, subject tracker, visual continuity detector, or geometric camera renderer. The audio plan does not synthesize or mix sound. The quality helper does not assess semantic correctness or visual quality. See [the director architecture and delivery gates](docs/CINEMATIC_DIRECTOR_ARCHITECTURE.md).
+## PXL Director CLI and executable pre-shot scout
+
+The terminal includes a local craft assistant and a deterministic CPU camera scorer:
+
+```sh
+pxl2000 director "Plan a dramatic low-angle action reveal"
+pxl2000 scout scene.json --out camera-options.json
+```
+
+The director assistant covers publicly documented Hollywood and production craft:
+camera movement, lenses, composition, blocking, coverage, lighting, editing, sound,
+VFX/virtual production, documentary practice, and game-camera engineering. It does not
+claim access to confidential studio trade secrets. The scout ranks candidate camera
+poses from explicit scene JSON, scoring screen-space framing, margins, scale, and
+supplied obstacle spheres. It does not claim occlusion visibility without a scene-query
+provider and does not yet control a renderer. See
+[ PXL Director and Camera Scout ](docs/PXL_DIRECTOR_AND_CAMERA_SCOUT.md).
+
+## Game engines and cinematic camera mathematics
+
+- [Game-engine integration contract](docs/GAME_ENGINE_INTEGRATION.md) connects planning profiles to `game-engine-docs`, Modern Cinema / Engine Cinema, Fight-Game, and The City of the Eye without copying or falsely claiming to execute their C++ code.
+- [Camera Mathematics and Pre-Shot Scout](docs/CAMERA_MATHEMATICS_AND_PRE_SHOT_SCOUT.md) specifies the mathematical director: screen-space composition objectives, quaternion/SO(3) motion, spline paths, visibility and occlusion prediction, collision-aware trajectory optimization, temporal smoothing, and a pre-shot scene survey that returns ranked camera alternatives.
+- Engine coordinate contract: right-handed Y-up, column-major matrices, [0, 1] depth. Any future adapter must validate coordinate conversion and renderer consumption.
+- **Implementation status:** the game profiles and camera-math/scout documents are specifications only. No geometric camera solver, scene-query provider, server-side scout service, or engine renderer integration is claimed yet.
+
+## Camera heritage, digital cinema and period production
+
+PXL Director includes an offline, curated catalog spanning early Hollywood 35mm cameras,
+16mm documentary systems, 35mm/65mm film systems, modern digital cinema bodies, broadcast
+camera classes and high-speed/action systems. It also catalogs lens families, ND/diffusion/
+creative filters, rig accessories, sensor/gate reference formats and artistic camera-look
+profiles. See [Camera Heritage and Period Production](docs/CAMERA_HERITAGE_AND_PERIOD_PRODUCTION.md).
+
+Period selector examples:
+
+    pxl2000 optics cameras --medium Digital
+    pxl2000 optics period 1940
+    pxl2000 optics period 1985
+    pxl2000 optics period 2026
+    pxl2000 optics fov --camera sony_venice2 --focal 50
+    pxl2000 optics rig --camera arri_alexa35 --mount LPL --accessory matte_box --filter nd_09
+
+Historical/family entries are labeled as references rather than complete engineering sheets.
+Period lists are curated, not exhaustive. Mount compatibility is catalog-level only, and
+camera-look profiles are artistic emulations—not calibrated film/sensor equivalence. The
+catalog does not yet control a renderer or validate physical rig clearance/payload.
+
+## Optional Google integrations and consent
+
+Optional dependency groups are available for Gemini, Vertex AI, YouTube, Drive and Cloud Storage.
+Install only the integrations you need; the core pipeline remains local-first and does not
+silently fall back to cloud services. See [Google Integrations, Dependencies and Consent](docs/GOOGLE_INTEGRATIONS_AND_CONSENT.md)
+for setup, scopes, OAuth verification, privacy disclosures, billing, token handling and release gates.
+
+    pip install -e '.[google]'
+    # or: python -m pip install -r requirements-google.txt
+
+Google features are disabled until explicit local opt-in is configured. The consent registry
+is in `pxl2000.google_consent`; this is an operator-side safety gate, not a substitute for
+Google OAuth consent or Google verification. No Google credentials or cloud projects are bundled.
+
+
+## ArcGIS geospatial integration
+
+PXL Director includes explicit live ArcGIS adapters for PKCE sign-in, bounded FeatureServer
+ingestion, ephemeral elevation sampling, terrain line-of-sight, asynchronous viewshed jobs,
+and local ENU scene export. Buildings and roads are normalized from authorized feature layers;
+the scene export retains GIS coordinates and emits the documented right-handed Y-up game-engine
+coordinate contract. Building footprints can also become coarse camera-scout subjects and
+obstacle proxies.
+
+See [ArcGIS Architecture](docs/ARCGIS_ARCHITECTURE.md),
+[Geospatial Camera Mathematics](docs/GEOSPATIAL_CAMERA_MATHEMATICS.md), and
+[ArcGIS Authentication and Data Governance](docs/ARCGIS_AUTH_AND_DATA_GOVERNANCE.md).
+
+Install the optional Esri Python API only when needed:
+
+    pip install -e '.[arcgis]'
+
+The REST adapters use the existing HTTPX dependency; the Esri Python API extra is not required
+for these CLI workflows. Register an ArcGIS OAuth application and configure:
+
+    export PXL_ARCGIS_CLIENT_ID="your-app-id"
+    export PXL_ARCGIS_REDIRECT_URI="http://127.0.0.1:8765/callback"
+    # Optional for ArcGIS Enterprise:
+    export PXL_ARCGIS_PORTAL_URL="https://your-enterprise-portal.example.com"
+
+Then explicitly sign in:
+
+    pxl2000 arcgis login
+    pxl2000 arcgis status
+
+Feature ingestion and scene export:
+
+    pxl2000 arcgis ingest --buildings-url "https://host/arcgis/rest/services/Buildings/FeatureServer/0" --roads-url "https://host/arcgis/rest/services/Roads/FeatureServer/0" --origin-lon -89.4 --origin-lat 35.1 --origin-alt 0 --vertical-datum "verified source datum" --height-field HEIGHT_M --height-unit m --out production-scene.json --engine-target game_engine_docs --engine-out engine-scene.json --scout-out camera-scout.json
+
+Elevation point input JSON uses a points array of [longitude, latitude] pairs. Terrain-check input
+contains origin, grid dimensions, observer and target in local ENU metres. Viewshed observers
+input contains an observers array of [longitude, latitude] pairs. Example schemas are in the
+ArcGIS architecture guide. Use:
+
+    pxl2000 arcgis elevation --points-file elevation-points.json
+    pxl2000 arcgis terrain-check --points-file terrain-request.json
+    pxl2000 arcgis viewshed-submit --observers-file observers.json
+    pxl2000 arcgis viewshed-status JOB_ID
+    pxl2000 arcgis viewshed-result JOB_ID
+
+Live elevation and viewshed services can consume credits. Esri's current Elevation at-many-points
+terms prohibit permanently storing returned elevation values; terrain grids are in-memory only
+and excluded from scene export. Verify all service pricing, licenses, data attribution, source
+WKIDs and vertical datums before use. No live ArcGIS account or engine renderer was exercised
+by CI; these adapters are mocked in tests. The generic engine scene contract is implemented,
+while direct native runtime/renderer bindings remain future work.
+
+
+## Property, design, engineering and directory modules
+
+The industry registry covers commercial real-estate listings, property/3D model asset references,
+fashion collections, architecture blueprint registers, multi-discipline engineering projects,
+Yellow Pages-style public business listings, and a privacy-limited White Pages-style professional
+directory. These are validated data contracts and module boundaries; no live listing provider,
+CAD/BIM engine, fashion simulation, or people-search provider is connected.
+
+- `pxl2000 industry modules` — list modules and current implementation state.
+- `pxl2000 industry policy` — show provider licensing and privacy rules.
+
+See [Property, Design, Directory and Engineering Modules](docs/PROPERTY_DESIGN_DIRECTORY_MODULES.md).
+Professional directory records are limited to public work identity/contact channels. Residential
+addresses, personal phone numbers, family links, sensitive traits and private-person lookup are
+out of scope. Use licensed APIs, authorized feeds or operator-owned datasets only.
