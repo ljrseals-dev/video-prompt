@@ -239,6 +239,34 @@ def _optics_args(a):
     return args
 
 
+
+def cmd_arcgis(a) -> int:
+    from .arcgis.auth import access_token, portal_url
+    if a.action == "status":
+        print(f"portal: {portal_url() or '(not configured)'}")
+        print(f"explicit token: {'configured' if access_token() else 'not configured'}")
+        print("mode: read-only REST foundation; no interactive OAuth flow")
+        return 0
+    if a.action == "sources":
+        from .arcgis.catalog import list_sources
+        for source in list_sources():
+            print(f"{source['id']:22} {source['kind']:14} {source['provider']}")
+            print(f"  URL: {source.get('url_template') or '(configure your own layer URL)'}")
+        return 0
+    if a.action == "inspect":
+        from .arcgis.client import ArcGISRestClient
+        try:
+            info = ArcGISRestClient().service_info(a.url)
+        except Exception as exc:
+            print(f"ArcGIS inspection failed: {exc}", file=sys.stderr)
+            return 2
+        safe = {k: info[k] for k in ("serviceDescription", "name", "type", "capabilities",
+                                     "spatialReference", "initialExtent", "fullExtent") if k in info}
+        print(json.dumps(safe, indent=2, default=str))
+        return 0
+    return 2
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="pxl2000", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -307,6 +335,12 @@ def main(argv=None) -> int:
     p.add_argument("--accessory", action="append", default=[])
     p.add_argument("--filter", action="append", default=[])
     p.set_defaults(fn=lambda a: __import__("pxl2000.optics", fromlist=["main"]).main(_optics_args(a)))
+
+
+    p = sub.add_parser("arcgis", help="inspect ArcGIS sources and geospatial configuration")
+    p.add_argument("action", choices=["status", "sources", "inspect"])
+    p.add_argument("url", nargs="?", help="HTTPS ArcGIS REST service URL for inspect")
+    p.set_defaults(fn=cmd_arcgis)
 
     p = sub.add_parser("models")
     p.add_argument("action", choices=["fetch", "manifest", "verify"])
