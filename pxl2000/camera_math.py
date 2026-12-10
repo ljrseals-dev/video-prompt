@@ -230,3 +230,49 @@ def main_scout(input_path: str, output_path: str | None = None) -> int:
     else:
         print(rendered)
     return 0
+
+
+def quaternion_slerp(q0: Iterable[float], q1: Iterable[float], t: float) -> tuple[float, float, float, float]:
+    """Shortest-arc SLERP for XYZW unit quaternions."""
+    a, b = np.asarray(tuple(q0), dtype=float), np.asarray(tuple(q1), dtype=float)
+    if a.shape != (4,) or b.shape != (4,) or not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):
+        raise ValueError("quaternions must be four finite XYZW values")
+    if not math.isfinite(t) or not 0 <= t <= 1:
+        raise ValueError("interpolation t must be in [0, 1]")
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    if na < 1e-10 or nb < 1e-10:
+        raise ValueError("quaternion norm must be non-zero")
+    a, b = a / na, b / nb
+    dot = float(a @ b)
+    if dot < 0:
+        b, dot = -b, -dot
+    dot = min(1.0, max(-1.0, dot))
+    if dot > 0.9995:
+        q = a + t * (b - a)
+        q /= np.linalg.norm(q)
+        return tuple(float(x) for x in q)
+    theta = math.acos(dot)
+    q = (math.sin((1 - t) * theta) * a + math.sin(t * theta) * b) / math.sin(theta)
+    return tuple(float(x) for x in q)
+
+
+def smoothstep(t: float) -> float:
+    """Cubic ease-in/ease-out parameter with zero endpoint velocity."""
+    if not math.isfinite(t) or not 0 <= t <= 1:
+        raise ValueError("t must be in [0, 1]")
+    return t * t * (3 - 2 * t)
+
+
+def interpolate_camera_pose(position_a: Iterable[float], position_b: Iterable[float],
+                            orientation_a_xyzw: Iterable[float], orientation_b_xyzw: Iterable[float],
+                            t: float, *, eased: bool = True) -> dict[str, tuple[float, ...]]:
+    """Interpolate translation linearly and orientation on S3 using shortest-arc SLERP."""
+    if not math.isfinite(t) or not 0 <= t <= 1:
+        raise ValueError("t must be in [0, 1]")
+    a, b = np.asarray(tuple(position_a), dtype=float), np.asarray(tuple(position_b), dtype=float)
+    if a.shape != (3,) or b.shape != (3,) or not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):
+        raise ValueError("positions must be three finite values")
+    u = smoothstep(t) if eased else t
+    position = a + (b - a) * u
+    orientation = quaternion_slerp(orientation_a_xyzw, orientation_b_xyzw, u)
+    return {"position_m": tuple(float(x) for x in position), "orientation_xyzw": orientation}
