@@ -25,6 +25,7 @@ from urllib.parse import urlparse
 import httpx
 
 from .schema import DEFAULT_NEGATIVE, PlanRequest, ShotPlan, sanitize
+from ..cinematography import direct_sports_action
 
 log = logging.getLogger(__name__)
 
@@ -67,7 +68,10 @@ Lower values give a grainier, noisier camera image - use them only when the scen
 - "aperture_f": 2.8 (default) to 8. Wider = brighter corners.
 - "preset": "pxl2000" ONLY if the user asks for a retro / Pixelvision / toy-camera / 1980s look. \
 Otherwise "broadcast".
-- "aspect": 16:9 unless the user implies vertical (9:16) or square (1:1)."""
+- "aspect": 16:9 unless the user implies vertical (9:16) or square (1:1).
+- For sports, preserve player identity, uniforms, equipment, playing-area geometry, ball or puck visibility, plausible biomechanics, and screen direction.
+- Use sport-appropriate broadcast coverage: wide tactical master, sideline tracking, telephoto action detail, and stable finish. Avoid impossible camera paths and contradictory movement.
+- Sports action must remain readable and non-graphic; do not invent scores, teams, or real match events."""
 
 
 class Planner(ABC):
@@ -129,7 +133,7 @@ class RuleBasedPlanner(Planner):
         raw = {
             "title": req.prompt[:60], "preset": preset, "aspect": aspect,
             "negative_prompt": DEFAULT_NEGATIVE,
-            "shots": [{"prompt": req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)],
+            "shots": [{"prompt": direct_sports_action(req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)], i),
                        "duration_s": each, "light_level": light,
                        "note": "rule-based continuity beat" if i else "rule-based opening shot"}
                       for i in range(n)],
