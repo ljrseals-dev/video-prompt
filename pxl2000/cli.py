@@ -346,7 +346,7 @@ def main(argv=None) -> int:
     p.add_argument("--origin-lon", type=float)
     p.add_argument("--origin-lat", type=float)
     p.add_argument("--origin-alt", type=float, default=0.0)
-    p.add_argument("--vertical-datum", default="unknown; operator must verify")
+    p.add_argument("--vertical-datum")
     p.add_argument("--name", default="ArcGIS production scene")
     p.add_argument("--out", default="arcgis-scene.json")
     p.add_argument("--scout-out")
