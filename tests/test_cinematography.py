@@ -40,3 +40,19 @@ def test_camera_and_lens_catalogs_are_available():
     assert "orbit" in CAMERA_MOVES
     assert "telephoto" in LENS_LOOKS
     assert len(SPORT_DIRECTORS) >= 10
+
+
+def test_rule_planner_integrates_sports_direction_across_shots():
+    from pxl2000.planning.planner import RuleBasedPlanner
+    from pxl2000.planning.schema import PlanRequest
+
+    plan = RuleBasedPlanner().plan(PlanRequest(
+        prompt="Cinematic soccer striker attacking the goal",
+        duration_s=12,
+        max_shot_s=4,
+        max_total_s=12,
+        max_shots=4,
+    ))
+    assert len(plan.shots) == 3
+    assert "pitch orientation" in plan.shots[0].prompt
+    assert "sideline" in plan.shots[1].prompt
