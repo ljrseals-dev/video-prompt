@@ -268,6 +268,23 @@ def cmd_arcgis(a) -> int:
     return run_extended(a)
 
 
+def cmd_industry(a) -> int:
+    from pathlib import Path
+    catalog_path = Path(__file__).resolve().parents[1] / "profiles" / "industry_modules.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    if a.action == "modules":
+        for module in catalog["modules"]:
+            print(f"{module['id']:38} {module['label']} [{module['provider_state']}]")
+            for capability in module["capabilities"]:
+                print(f"  - {capability}")
+        return 0
+    if a.action == "policy":
+        for rule in catalog["integration_rules"]:
+            print(f"- {rule}")
+        return 0
+    return 2
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="pxl2000", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -362,6 +379,10 @@ def main(argv=None) -> int:
     p.add_argument("--observer-height", type=float, default=1.75)
     p.add_argument("--surface-offset", type=float, default=0.0)
     p.set_defaults(fn=cmd_arcgis)
+
+    p = sub.add_parser("industry", help="list property, design, engineering and directory modules")
+    p.add_argument("action", choices=["modules", "policy"])
+    p.set_defaults(fn=cmd_industry)
 
     p = sub.add_parser("models")
     p.add_argument("action", choices=["fetch", "manifest", "verify"])
