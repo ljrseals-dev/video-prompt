@@ -107,7 +107,11 @@ def sanitize(raw: Any, req: PlanRequest) -> ShotPlan:
                  capacity)
     target = max(0.5, target)
     if req.duration_s is not None:
-        needed = max(1, math.ceil(target / req.max_shot_s))
+        needed = max(
+            math.ceil(target / req.max_shot_s),
+            min(len(shots), max(1, math.floor(target / 2.0))),
+        )
+        needed = min(req.max_shots, max(1, needed))
         originals = list(shots)
         shots = shots[:needed]
         while len(shots) < needed:
