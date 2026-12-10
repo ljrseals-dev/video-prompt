@@ -21,6 +21,7 @@ vertex = ["google-genai>=1.0", "google-cloud-aiplatform>=1.114.0", "google-auth>
 youtube = ["google-api-python-client>=2.0", "google-auth-oauthlib>=1.2", "google-auth-httplib2>=0.2"]
 gdrive = ["google-api-python-client>=2.0", "google-auth-oauthlib>=1.2", "google-auth-httplib2>=0.2"]
 gcs = ["google-cloud-storage>=2.0", "google-auth>=2.0"]
+arcgis = ["arcgis>=2.3"]
 google = ["google-genai>=1.0", "google-cloud-aiplatform>=1.114.0", "google-api-python-client>=2.0", "google-auth>=2.0", "google-auth-oauthlib>=1.2", "google-auth-httplib2>=0.2", "google-cloud-storage>=2.0"]
 dev = ["pytest", "fastapi>=0.110", "uvicorn>=0.27"]
 
