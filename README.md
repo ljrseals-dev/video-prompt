@@ -134,3 +134,18 @@ The shot planner recognizes broad documentary formats and adds corresponding cov
 These are broad documentary conventions, not official presets or a claim to reproduce proprietary productions. The system does not invent interviews, archival footage, evidence or historical facts. Generated illustrative scenes must not be misrepresented as authentic documentary footage.
 
 See [Documentary Camera Skills](docs/DOCUMENTARY_CAMERA_SKILLS.md). The Python API exposes `detect_documentary()` and `direct_documentary_action()` from `pxl2000.cinematography`.
+
+
+## Production pipeline foundations
+
+The branch now includes serializable Python foundations for:
+- Storyboard shot cards with stable IDs, ordering, approval flags, and JSON import/export.
+- A continuity ledger for character/prop/location state and missing-state reports.
+- Typed camera trajectory points with coordinate declarations, normalized quaternion validation, and explicit `prompt_only`, `renderer_controlled`, or approximation modes.
+- An offline model capability registry with explicit local paths and optional SHA-256 verification of declared checkpoint files.
+- A non-rendering edit timeline for clip placement and duration calculation.
+- Audio track/mix-plan metadata for dialogue, narration, ambience, foley, music and effects.
+- Render provenance metadata and local file hashing.
+- A technical media inspection helper that invokes local `ffprobe` when available.
+
+These are data contracts and local utilities, not yet a connected end-to-end editor, audio mixer, model marketplace, subject tracker, visual continuity detector, or geometric camera renderer. The audio plan does not synthesize or mix sound. The quality helper does not assess semantic correctness or visual quality. See [the director architecture and delivery gates](docs/CINEMATIC_DIRECTOR_ARCHITECTURE.md).
