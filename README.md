@@ -51,3 +51,14 @@ Per-shot controls: `light_level` (0.005–1; low = grainier), `aperture_f` (2.8�
 ## Heritage
 Original sensor 120 × 90 @ ~15 fps (US Patent 4,875,107), Sanyo LA7306M ASIC, FM-on-cassette.
 The tape look here is an aesthetic emulation, not a signal-accurate model. MIT licence.
+
+## Offline lexical references
+
+The planner service exposes `GET /v1/lexicon/{word}` with separate results for
+Webster's 1913 historical dictionary (`WEBSTER_1913`) and Open English WordNet
+2025 (`OPEN_ENGLISH_WORDNET_2025`). Configure local JSONL data files with
+`PXL2000_WEBSTER_JSONL` and `PXL2000_OEWN_JSONL`; neither dataset is downloaded
+or bundled. WordNet LMF XML can be converted offline with
+`pxl2000.planning.lexicon.convert_oewn_lmf`. The endpoint performs lookup, not
+contextual sense selection; definitions are never merged. See
+[`docs/LEXICON_SOURCES.md`](docs/LEXICON_SOURCES.md) for data formats and provenance.
