@@ -80,3 +80,46 @@ def test_scene_export_converts_enu_to_documented_y_up_engine_frame():
     scout=camera_scout_input(scene)
     assert scout["subjects"][0]["name"]=="Studio"
     assert scout["coordinate_system"]=="right_handed_y_up_meters"
+
+def test_ephemeral_local_elevation_grid_uses_requested_vertical_reference():
+    from pxl2000.arcgis.elevation import fetch_local_elevation_grid
+    from pxl2000.arcgis.coordinates import LocalFrame
+    seen={}
+    def handler(request):
+        body=json.loads(request.content)
+        seen["relativeTo"]=body["relativeTo"]
+        points=[]
+        for lon,lat in body["coordinates"]:
+            points.append({"x":lon,"y":lat,"z":100.0,"spatialReference":{"wkid":4326,"vcsWkid":105700}})
+        return httpx.Response(200,json={"result":{"points":points}})
+    grid,meta=fetch_local_elevation_grid(LocalFrame(-89.4,35.1,90), "token",
+        width_m=100,height_m=100,columns=2,rows=2,transport=httpx.MockTransport(handler))
+    assert seen["relativeTo"]=="meanSeaLevel"
+    assert grid.values_m==((10.0,10.0),(10.0,10.0))
+    assert meta["persistence"]=="ephemeral_only"
+
+def test_oauth_token_file_is_private_where_supported(monkeypatch,tmp_path):
+    import os,stat
+    from pxl2000.arcgis import oauth
+    path=tmp_path/"arcgis-token.json"
+    monkeypatch.setenv("PXL_ARCGIS_TOKEN_FILE",str(path))
+    oauth._save_token({"access_token":"test","expires_at":123})
+    assert oauth._read_token()["access_token"]=="test"
+    if os.name=="posix":
+        assert stat.S_IMODE(path.stat().st_mode)==0o600
+
+def test_feature_layer_falls_back_to_bounded_object_id_batches():
+    class FakeNoPaging:
+        def get_json(self,url,params=None):
+            if not params:
+                return {"objectIdField":"OID","advancedQueryCapabilities":{"supportsPagination":False},
+                    "maxRecordCount":2,"geometryType":"esriGeometryPoint"}
+            if params.get("returnIdsOnly"):
+                return {"objectIds":[1,2,3]}
+            ids=params["objectIds"].split(",")
+            return {"features":[{"geometry":{"x":float(i),"y":float(i)},
+                "attributes":{"OID":int(i)}} for i in ids]}
+    result=ArcGISFeatureLayer(FakeNoPaging()).query_all(
+        "https://example.org/arcgis/rest/services/Places/FeatureServer/0",max_features=3)
+    assert len(result["features"])==3
+    assert [x["properties"]["OID"] for x in result["features"]]==[1,2,3]
