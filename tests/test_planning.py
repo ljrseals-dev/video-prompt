@@ -175,3 +175,24 @@ def test_llm_planner_message_receives_separate_lexical_sources():
     message = _user_message(request)
     assert "crane.n.01" in message and "crane.n.02" in message
     assert "WEBSTER_1913" in message and "OPEN_ENGLISH_WORDNET_2025" in message
+
+
+@pytest.mark.parametrize(("prompt", "expected"), [
+    ("make a short video of a fox", 8.0),
+    ("make a medium clip of a fox", 30.0),
+    ("make a long film of a fox", 90.0),
+    ("a fox in a 12 second clip", 12.0),
+    ("a fox in a 2-minute film", 120.0),
+])
+def test_infer_clip_duration_from_prompt(prompt, expected):
+    assert infer_duration_s(prompt) == pytest.approx(expected)
+
+
+def test_explicit_duration_argument_overrides_prompt_duration():
+    from pxl2000.config import StudioConfig
+    from pxl2000.generation.procedural import ProceduralBackend
+    from pxl2000.studio import Studio
+
+    studio = Studio(ProceduralBackend(), cfg=StudioConfig())
+    plan = studio.plan("make a long video of a fox", duration_s=4)
+    assert plan.total_duration_s == pytest.approx(4)
