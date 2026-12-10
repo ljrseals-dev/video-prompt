@@ -96,7 +96,12 @@ class RuleBasedPlanner(Planner):
         total = min(req.duration_s or min(5.0, req.max_shot_s), capacity)
         n = min(req.max_shots, max(1, math.ceil(total / req.max_shot_s)))
         each = total / n
-        beats = [\n            "",\n            "Continue the same moment from a medium camera distance; preserve all established visual details.",\n            "Move to a close view of the same subject and ongoing action; preserve continuity.",\n            "Finish with a wider view that resolves the same action and maintains the established setting.",\n        ]
+        beats = [
+            "",
+            "Continue the same moment from a medium camera distance; preserve all established visual details.",
+            "Move to a close view of the same subject and ongoing action; preserve continuity.",
+            "Finish with a wider view that resolves the same action and maintains the established setting.",
+        ]
         raw = {
             "title": req.prompt[:60], "preset": preset, "aspect": aspect,
             "negative_prompt": DEFAULT_NEGATIVE,
