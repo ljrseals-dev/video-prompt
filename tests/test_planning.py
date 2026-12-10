@@ -157,3 +157,21 @@ def test_rule_planner_supports_two_minute_clip_as_continuous_shots():
     assert plan.total_duration_s == pytest.approx(120)
     assert plan.shots[0].prompt == "a red fox exploring a snowy forest"
     assert any("medium camera distance" in s.prompt for s in plan.shots[1:])
+
+
+def test_llm_planner_message_receives_separate_lexical_sources():
+    from pxl2000.planning.planner import _user_message
+
+    request = req(
+        prompt="A crane lifts a shipping container",
+        duration_s=12,
+        lexicon_context=(
+            "WORD: crane [OPEN_ENGLISH_WORDNET_2025]\\n"
+            "  crane.n.01: a wading bird\\n"
+            "  crane.n.02: a lifting machine\\n"
+            "  WEBSTER_1913 historical cross-reference (separate source): bird"
+        ),
+    )
+    message = _user_message(request)
+    assert "crane.n.01" in message and "crane.n.02" in message
+    assert "WEBSTER_1913" in message and "OPEN_ENGLISH_WORDNET_2025" in message
