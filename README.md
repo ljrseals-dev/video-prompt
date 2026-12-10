@@ -196,3 +196,29 @@ for setup, scopes, OAuth verification, privacy disclosures, billing, token handl
 Google features are disabled until explicit local opt-in is configured. The consent registry
 is in `pxl2000.google_consent`; this is an operator-side safety gate, not a substitute for
 Google OAuth consent or Google verification. No Google credentials or cloud projects are bundled.
+
+
+## ArcGIS geospatial architecture
+
+PXL Director now has an offline-first ArcGIS foundation: a read-only HTTPS REST client,
+explicit environment-token configuration, a curated source catalog, WGS84/local ENU coordinate
+transforms, bilinear elevation-grid sampling and conservative terrain-only line-of-sight checks.
+See [ArcGIS Architecture](docs/ARCGIS_ARCHITECTURE.md),
+[Geospatial Camera Mathematics](docs/GEOSPATIAL_CAMERA_MATHEMATICS.md), and
+[ArcGIS Authentication and Data Governance](docs/ARCGIS_AUTH_AND_DATA_GOVERNANCE.md).
+
+Install the optional Esri Python API only when needed:
+
+    pip install -e '.[arcgis]'
+
+The core REST and offline geometry utilities use the existing HTTP client and remain usable
+without that optional SDK. Commands:
+
+    pxl2000 arcgis status
+    pxl2000 arcgis sources
+    pxl2000 arcgis inspect https://your-arcgis-host/arcgis/rest/services/YourService/MapServer
+
+The current foundation does not perform OAuth, download imagery, acquire elevation services,
+run building/vegetation occlusion, export engine scenes, or control a renderer. Coordinate
+transforms are local-area approximations; preserve WKIDs, vertical datums, units and licensing
+metadata. Terrain visibility returns unknown where grid coverage is incomplete.
