@@ -1,5 +1,5 @@
 import pytest
-from pxl2000.life_journey import LIFE_JOURNEY_DIRECTORS, detect_life_journey, direct_life_journey_action
+from pxl2000.life_journey import LIFE_JOURNEY_DIRECTORS, detect_life_journey, detect_life_journey_profiles, direct_life_journey_action
 
 @pytest.mark.parametrize(("prompt", "expected"), [
     ("POV seated in the fifth or sixth row in church", "church"),
@@ -50,3 +50,14 @@ def test_rule_planner_integration():
         prompt="A young Black man seated in the fifth row in church",
         duration_s=8, max_shot_s=4, max_total_s=8, max_shots=4))
     assert "Life-journey field-guide direction" in plan.shots[0].prompt
+
+def test_full_life_story_advances_through_stages_in_chronological_order():
+    prompt = ("church fifth row, school, college, masters, PhD, work, home studio, "
+              "basketball POV dunk, military specialty training, warrior for Christ Templar")
+    stages = detect_life_journey_profiles(prompt)
+    assert stages == ["church", "school", "work", "home_studio", "basketball_pov",
+                      "military_training", "christian_templar"]
+    shot_prompts = [direct_life_journey_action(prompt, i) for i in range(len(stages))]
+    assert "Life-journey field-guide direction (church)" in shot_prompts[0]
+    assert "Life-journey field-guide direction (school)" in shot_prompts[1]
+    assert "Life-journey field-guide direction (christian_templar)" in shot_prompts[-1]
