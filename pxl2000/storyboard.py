@@ -67,6 +67,27 @@ class Storyboard:
         return json.dumps(self.to_dict(), indent=2, sort_keys=True)
 
     @classmethod
+    def from_shot_plan(cls, plan: Any) -> "Storyboard":
+        """Convert the existing validated ShotPlan into editable stable shot cards."""
+        cards = []
+        for index, shot in enumerate(plan.shots):
+            cards.append(ShotCard(
+                shot_id=f"shot-{index + 1:03d}",
+                prompt=shot.prompt,
+                duration_s=float(shot.duration_s),
+                order=index,
+                notes=[shot.note] if getattr(shot, "note", "") else [],
+            ))
+        board = cls(title=str(getattr(plan, "title", "untitled")), shots=cards,
+                    metadata={
+                        "preset": getattr(plan, "preset", None),
+                        "aspect": getattr(plan, "aspect", None),
+                        "seed": getattr(plan, "seed", None),
+                    })
+        board.validate()
+        return board
+
+    @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Storyboard":
         shots = [ShotCard(**item) for item in data.get("shots", [])]
         board = cls(title=data["title"], shots=shots,
