@@ -66,7 +66,7 @@ contextual sense selection; definitions are never merged. See
 
 ## Short and long prompt-to-video renders
 
-The default planning budget is now **up to 120 seconds across 24 shots**. Set
+The default planning budget is now **up to 120 seconds across 24 shots**. Prompts that say\n"short clip/video" default to 8 seconds, "medium clip/video" to 30 seconds, and\n"long clip/video" to 90 seconds; numeric durations such as "12 seconds" or\n"2-minute video" are parsed directly. An explicit CLI/API duration always takes priority. Set
 `STUDIO_MAX_SECONDS` and `STUDIO_MAX_SHOTS` to lower or raise that budget (the
 plan schema currently supports at most 24 shots). Every generated shot is kept within
 the selected model profile's per-shot frame limit; longer requests are split into
