@@ -45,7 +45,7 @@ CAMERA_SUBJECT_DIRECTORS = {
             "measured close-up portrait using natural side light and period-appropriate lens character",
             "wide tableau resolving the beat with consistent blocking, horizon and environmental continuity",
         ),
-        "guardrails": "keep wardrobe, props, architecture, vehicles and lighting period-consistent; avoid anachronisms unless intentional; keep firearm props non-operational and safely handled by qualified production staff; no glorification of real-world violence or misleading historical claims",
+        "guardrails": "keep wardrobe, props, architecture, vehicles and lighting period-consistent; preserve screen direction and eyeline continuity across cuts; avoid anachronisms unless intentional; keep firearm props non-operational and safely handled by qualified production staff; no glorification of real-world violence or misleading historical claims",
     },
 }
 

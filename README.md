@@ -312,3 +312,8 @@ Four new textbook camera profiles cover domino computing and falling-domino trac
 - Python API: pxl2000.camera_subjects.detect_camera_subject() and direct_camera_subject_action()
 
 Drone profiles require operator verification of applicable aviation rules, airspace and privacy restrictions. Baby-monitor demonstrations use an empty nursery or doll, avoid unsafe crib/device placement, and emphasize security and guardian consent. Domino coverage preserves the physical sequence and avoids unsupported scientific claims. Western coverage preserves period and screen-direction continuity.
+
+
+## Life-journey and first-person POV field guide
+
+The optional life-journey director follows one consistent young Black man through church (including seated fifth/sixth-row POV), school, college, master's and PhD study, work, a home creative studio, first-person basketball dunks, non-operational military specialty training, and a peaceful symbolic Christian Templar-inspired chapter. It preserves identity and chronology without racial stereotyping or invented credentials. See `docs/LIFE_JOURNEY_FIELD_GUIDE.md` and `profiles/life_journey_field_guide.json`.
