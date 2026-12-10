@@ -83,7 +83,7 @@ def test_scene_export_converts_enu_to_documented_y_up_engine_frame():
     adapted=adapt_scene(scene,"game_engine_docs")
     assert adapted["schema"]=="pxl2000.engine-scene/1"
     assert adapted["provenance"]["native_renderer_execution"] is False
-    scout=camera_scout_input(scene)
+    scout=camera_scout_input(scene,height_field="height_m")
     assert scout["subjects"][0]["name"]=="Studio"
     assert scout["subjects"][0]["center"][1]==pytest.approx(15)
     assert scout["coordinate_system"]=="right_handed_y_up_meters"
