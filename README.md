@@ -136,6 +136,24 @@ See [Documentary Camera Skills](docs/DOCUMENTARY_CAMERA_SKILLS.md). The Python A
 
 The branch includes serializable foundations for storyboard shot cards, continuity ledgers, typed camera trajectories, offline model capability metadata, edit timelines, audio plans, provenance hashes, and technical media inspection. These are data contracts and local utilities, not yet a connected end-to-end editor, audio mixer, subject tracker, visual continuity detector, or geometric camera renderer.
 
+## PXL Director CLI and executable pre-shot scout
+
+The terminal includes a local craft assistant and a deterministic CPU camera scorer:
+
+```sh
+pxl2000 director "Plan a dramatic low-angle action reveal"
+pxl2000 scout scene.json --out camera-options.json
+```
+
+The director assistant covers publicly documented Hollywood and production craft:
+camera movement, lenses, composition, blocking, coverage, lighting, editing, sound,
+VFX/virtual production, documentary practice, and game-camera engineering. It does not
+claim access to confidential studio trade secrets. The scout ranks candidate camera
+poses from explicit scene JSON, scoring screen-space framing, margins, scale, and
+supplied obstacle spheres. It does not claim occlusion visibility without a scene-query
+provider and does not yet control a renderer. See
+[ PXL Director and Camera Scout ](docs/PXL_DIRECTOR_AND_CAMERA_SCOUT.md).
+
 ## Game engines and cinematic camera mathematics
 
 - [Game-engine integration contract](docs/GAME_ENGINE_INTEGRATION.md) connects planning profiles to `game-engine-docs`, Modern Cinema / Engine Cinema, Fight-Game, and The City of the Eye without copying or falsely claiming to execute their C++ code.
