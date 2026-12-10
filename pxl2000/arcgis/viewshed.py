@@ -1,6 +1,6 @@
 """ArcGIS Elevation viewshed asynchronous geoprocessing adapter."""
 from __future__ import annotations
-import json
+import json, math
 from .client import ArcGISRestClient, validate_service_url
 
 VIEWSHED_SUBMIT = "https://elevation.arcgis.com/arcgis/rest/services/Tools/Elevation/GPServer/Viewshed/submitJob"
@@ -13,9 +13,10 @@ def submit_viewshed(observers, token: str, *, maximum_distance_m: float = 5000,
     if not points or len(points)>1000: raise ValueError("viewshed requires 1..1000 observers")
     if not 0 < maximum_distance_m <= 50000: raise ValueError("maximum distance must be 1..50000 metres")
     if dem_resolution not in ("FINEST","10m","24m","30m","90m"): raise ValueError("unsupported DEM resolution")
-    if observer_height_m < 0 or surface_offset_m < 0: raise ValueError("height offsets must be non-negative")
+    if not math.isfinite(observer_height_m) or not math.isfinite(surface_offset_m) or observer_height_m < 0 or surface_offset_m < 0: raise ValueError("height offsets must be finite and non-negative")
+    if not math.isfinite(maximum_distance_m): raise ValueError("maximum distance must be finite")
     for lon,lat in points:
-        if not -180<=lon<=180 or not -90<=lat<=90: raise ValueError("invalid WGS84 observer coordinate")
+        if not math.isfinite(lon) or not math.isfinite(lat) or not -180<=lon<=180 or not -90<=lat<=90: raise ValueError("invalid WGS84 observer coordinate")
     if not token: raise ValueError("explicit ArcGIS token required")
     feature_set={"geometryType":"esriGeometryPoint","spatialReference":{"wkid":4326},
         "fields":[],"features":[{"geometry":{"x":lon,"y":lat,"spatialReference":{"wkid":4326}},"attributes":{}}
