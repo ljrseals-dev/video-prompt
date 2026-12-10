@@ -64,7 +64,7 @@ def _extrude_buildings(buildings: dict, height_field: str, height_unit: str) -> 
 def build_scene(buildings: dict, roads: dict, frame: LocalFrame, *,
                 vertical_datum: str, scene_name: str = "ArcGIS production scene",
                 height_field: str | None = None, height_unit: str = "m") -> dict:
-    if not vertical_datum.strip(): raise ValueError("vertical_datum must be explicit")
+    if not isinstance(vertical_datum,str) or not vertical_datum.strip(): raise ValueError("vertical_datum must be explicit")
     b=normalize_feature_collection(buildings,frame,source_label="buildings")
     r=normalize_feature_collection(roads,frame,source_label="roads")
     building_models=_extrude_buildings(b,height_field,height_unit) if height_field else []
@@ -110,8 +110,10 @@ def _summary(feature):
     radius=max(0.5,math.sqrt((max(xs)-min(xs))**2+(max(ys)-min(ys))**2+(max(zs)-min(zs))**2)/2)
     return center,radius
 
-def camera_scout_input(scene: dict, *, height_field: str | None = None) -> dict:
+def camera_scout_input(scene: dict, *, height_field: str | None = None, height_unit: str = "m") -> dict:
     if scene.get("schema")!="pxl2000.geospatial-scene/1": raise ValueError("unsupported scene schema")
+    height_factors={"m":1.0,"ft":0.3048,"cm":0.01}
+    if height_unit not in height_factors: raise ValueError("height_unit must be m, ft or cm")
     layer=next(x for x in scene["layers"] if x["id"]=="buildings")
     subjects=[]; obstacles=[]
     for index,feature in enumerate(layer["data"]["features"]):
@@ -121,7 +123,7 @@ def camera_scout_input(scene: dict, *, height_field: str | None = None) -> dict:
         center=(enu_center[0],enu_center[2],-enu_center[1])
         props=feature.get("properties") or {}
         if height_field and props.get(height_field) is not None:
-            try: radius=max(radius,float(props[height_field])/2)
+            try: radius=max(radius,float(props[height_field])*height_factors[height_unit]/2)
             except (TypeError,ValueError): pass
         name=str(props.get("name") or props.get("building_name") or f"building_{index}")
         subjects.append({"name":name,"center":list(center),"radius_m":radius,"importance":1.0})
