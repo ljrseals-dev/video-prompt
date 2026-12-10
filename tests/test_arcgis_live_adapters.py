@@ -85,6 +85,7 @@ def test_scene_export_converts_enu_to_documented_y_up_engine_frame():
     assert adapted["provenance"]["native_renderer_execution"] is False
     scout=camera_scout_input(scene)
     assert scout["subjects"][0]["name"]=="Studio"
+    assert scout["subjects"][0]["center"][1]==pytest.approx(15)
     assert scout["coordinate_system"]=="right_handed_y_up_meters"
 
 def test_ephemeral_local_elevation_grid_uses_requested_vertical_reference():
@@ -145,3 +146,10 @@ def test_cli_arcgis_status_is_local_and_does_not_require_login(capsys,monkeypatc
     from pxl2000.cli import main
     assert main(["arcgis","status"])==0
     assert "access token:" in capsys.readouterr().out
+
+
+def test_oauth_rejects_non_https_portal(monkeypatch):
+    from pxl2000.arcgis.oauth import _portal, ArcGISOAuthError
+    monkeypatch.setenv("PXL_ARCGIS_PORTAL_URL","http://example.org/portal")
+    with pytest.raises(ArcGISOAuthError):
+        _portal()
