@@ -28,7 +28,7 @@ export adapters and engine integrations remain future work.
 ## Authentication and privacy
 
 - The REST client is read-only and requires HTTPS.
-- Tokens are read from `PXL_ARCGIS_TOKEN` only when explicitly provided.
+- Tokens are read from `PXL_ARCGIS_TOKEN` only when explicitly provided and sent in an HTTPS Authorization bearer header, not query parameters.
 - Never put tokens in URLs, source files, scene JSON, logs, screenshots or committed configs.
 - Configure `PXL_ARCGIS_PORTAL_URL` only as deployment metadata; the foundation does not
   perform OAuth or exchange credentials.
