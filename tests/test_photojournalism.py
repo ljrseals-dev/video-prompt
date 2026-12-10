@@ -27,3 +27,28 @@ def test_all_profiles_have_four_coverage_beats_and_guardrails():
     for profile in PHOTOJOURNALISM_DIRECTORS.values():
         assert len(profile["coverage"]) == 4
         assert profile["guardrails"]
+
+def test_rule_planner_integrates_photojournalism_direction():
+    from pxl2000.planning.planner import RuleBasedPlanner
+    from pxl2000.planning.schema import PlanRequest
+
+    plan = RuleBasedPlanner().plan(PlanRequest(
+        prompt="Police department public safety announcement",
+        duration_s=8,
+        max_shot_s=4,
+        max_total_s=8,
+        max_shots=4,
+    ))
+    assert len(plan.shots) == 2
+    assert "Photojournalism field-guide direction" in plan.shots[0].prompt
+    assert "attribute statements" in plan.shots[0].prompt
+
+
+def test_machine_readable_profile_configuration_loads():
+    import json
+    from pathlib import Path
+
+    config_path = Path(__file__).parents[1] / "profiles" / "photojournalism_field_guide.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    assert config["editorial_mode"] == "textbook_photojournalism"
+    assert set(config["profiles"]) == set(PHOTOJOURNALISM_DIRECTORS)
