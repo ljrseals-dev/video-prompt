@@ -70,13 +70,19 @@ def test_scene_export_converts_enu_to_documented_y_up_engine_frame():
     roads={"type":"FeatureCollection","features":[{"type":"Feature",
         "geometry":{"type":"LineString","coordinates":[[-89.4,35.1],[-89.3999,35.1001]]},
         "properties":{"name":"Access road"}}]}
-    scene=build_scene(buildings,roads,LocalFrame(-89.4,35.1,0),vertical_datum="MSL")
+    scene=build_scene(buildings,roads,LocalFrame(-89.4,35.1,0),vertical_datum="MSL",height_field="height_m")
     assert scene["engine_contract"]["enu_to_engine"]=="(east, up, -north)"
     point=scene["layers"][0]["data"]["features"][0]["geometry"]["coordinates"][0][0]
     engine=scene["engine_layers"][0]["data"]["features"][0]["geometry"]["coordinates"][0][0]
     assert engine[0]==pytest.approx(point[0])
     assert engine[1]==pytest.approx(point[2])
     assert engine[2]==pytest.approx(-point[1])
+    assert scene["building_models"][0]["height_m"]==pytest.approx(20)
+    assert len(scene["building_models"][0]["wall_quads"])==3
+    from pxl2000.arcgis.engine_adapters import adapt_scene
+    adapted=adapt_scene(scene,"game_engine_docs")
+    assert adapted["schema"]=="pxl2000.engine-scene/1"
+    assert adapted["provenance"]["native_renderer_execution"] is False
     scout=camera_scout_input(scene)
     assert scout["subjects"][0]["name"]=="Studio"
     assert scout["coordinate_system"]=="right_handed_y_up_meters"
