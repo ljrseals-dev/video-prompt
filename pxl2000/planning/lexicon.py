@@ -137,7 +137,7 @@ class DualLexicon:
             historical = result["webster_1913"]["entries"]
             if historical:
                 lines.append(f"  WEBSTER_1913 historical cross-reference (separate source): {historical[0]['definition']}")
-        return "\n".join(lines) if lines else None
+        return "\n".join(lines)[:12000] if lines else None
 
     @staticmethod
     def _serialize(entry: LexiconEntry) -> dict[str, Any]:
