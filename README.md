@@ -182,3 +182,17 @@ Historical/family entries are labeled as references rather than complete enginee
 Period lists are curated, not exhaustive. Mount compatibility is catalog-level only, and
 camera-look profiles are artistic emulations—not calibrated film/sensor equivalence. The
 catalog does not yet control a renderer or validate physical rig clearance/payload.
+
+## Optional Google integrations and consent
+
+Optional dependency groups are available for Gemini, Vertex AI, YouTube, Drive and Cloud Storage.
+Install only the integrations you need; the core pipeline remains local-first and does not
+silently fall back to cloud services. See [Google Integrations, Dependencies and Consent](docs/GOOGLE_INTEGRATIONS_AND_CONSENT.md)
+for setup, scopes, OAuth verification, privacy disclosures, billing, token handling and release gates.
+
+    pip install -e '.[google]'
+    # or: python -m pip install -r requirements-google.txt
+
+Google features are disabled until explicit local opt-in is configured. The consent registry
+is in `pxl2000.google_consent`; this is an operator-side safety gate, not a substitute for
+Google OAuth consent or Google verification. No Google credentials or cloud projects are bundled.
