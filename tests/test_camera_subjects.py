@@ -38,3 +38,23 @@ def test_all_profiles_have_four_shots_and_guardrails():
     for profile in CAMERA_SUBJECT_DIRECTORS.values():
         assert len(profile["coverage"]) == 4
         assert profile["guardrails"]
+
+@pytest.mark.parametrize("prompt", [
+    "Track falling dominoes in a domino computing demonstration",
+    "Aerial photography using a drone camera",
+    "Demonstrate a baby monitor camera in an empty nursery",
+    "A classic Western film with frontier landscape coverage",
+])
+def test_rule_planner_integrates_camera_subject_profiles(prompt):
+    from pxl2000.planning.planner import RuleBasedPlanner
+    from pxl2000.planning.schema import PlanRequest
+
+    plan = RuleBasedPlanner().plan(PlanRequest(
+        prompt=prompt,
+        duration_s=8,
+        max_shot_s=4,
+        max_total_s=8,
+        max_shots=4,
+    ))
+    assert len(plan.shots) == 2
+    assert "Camera field-guide direction" in plan.shots[0].prompt
