@@ -140,7 +140,8 @@ def test_esri_disjoint_outer_rings_become_multipolygon_and_holes_are_grouped():
     assert len(result["coordinates"])==2
     assert len(result["coordinates"][0])==2
 
-def test_cli_arcgis_status_is_local_and_does_not_require_login(capsys):
+def test_cli_arcgis_status_is_local_and_does_not_require_login(capsys,monkeypatch,tmp_path):
+    monkeypatch.setenv("PXL_ARCGIS_TOKEN_FILE",str(tmp_path/"missing-token.json"))
     from pxl2000.cli import main
     assert main(["arcgis","status"])==0
     assert "access token:" in capsys.readouterr().out
