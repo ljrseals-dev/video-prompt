@@ -13,7 +13,8 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "Pillow>=10.0", "opencv-python-hea
 
 [project.optional-dependencies]
 server = ["fastapi>=0.110", "uvicorn>=0.27"]
-gen = ["torch", "diffusers", "transformers", "accelerate", "sentencepiece", "ftfy"]
+gen = ["torch", "diffusers", "transformers", "accelerate", "safetensors", "huggingface-hub",
+       "sentencepiece", "ftfy", "imageio", "imageio-ffmpeg", "peft"]
 llm = ["llama-cpp-python"]
 dev = ["pytest", "fastapi>=0.110", "uvicorn>=0.27"]
 
