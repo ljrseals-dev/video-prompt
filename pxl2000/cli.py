@@ -261,6 +261,17 @@ def main(argv=None) -> int:
     p.add_argument("--hours", type=float, help="default: STUDIO_KEEP_HOURS")
     p.set_defaults(fn=cmd_jobs)
 
+    p = sub.add_parser("scout", help="rank camera options from a scene JSON file")
+    p.add_argument("scene", help="JSON scene with explicit subject coordinates")
+    p.add_argument("-o", "--out", help="write ranked camera report to a JSON file")
+    p.set_defaults(fn=lambda a: __import__("pxl2000.camera_math", fromlist=["main_scout"]).main_scout(a.scene, a.out))
+
+    p = sub.add_parser("director", help="ask the local cinematography and game-camera assistant")
+    p.add_argument("question", nargs="+")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=lambda a: __import__("pxl2000.director_assistant", fromlist=["main"]).main(
+        a.question + (["--json"] if a.json else [])))
+
     p = sub.add_parser("models")
     p.add_argument("action", choices=["fetch", "manifest", "verify"])
     p.add_argument("--repo")
