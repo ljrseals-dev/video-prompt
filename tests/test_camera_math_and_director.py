@@ -56,3 +56,13 @@ def test_director_assistant_returns_public_scope_disclosure():
     assert "confidential" in result["disclosure"]
     assert any(item["topic"] in {"camera movement", "lens and perspective"}
                for item in result["guidance"])
+
+
+def test_quaternion_slerp_and_eased_pose_interpolation():
+    from pxl2000.camera_math import quaternion_slerp, interpolate_camera_pose
+    q = quaternion_slerp((0, 0, 0, 1), (0, 0, 0, -1), 0.5)
+    assert sum(v * v for v in q) == pytest.approx(1)
+    pose = interpolate_camera_pose((0, 0, 0), (10, 0, 0),
+                                   (0, 0, 0, 1), (0, 0, 0, 1), 0.5)
+    assert pose["position_m"] == pytest.approx((5, 0, 0))
+    assert pose["orientation_xyzw"] == pytest.approx((0, 0, 0, 1))
