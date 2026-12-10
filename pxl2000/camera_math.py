@@ -72,11 +72,16 @@ def look_at_basis(position: Iterable[float], target: Iterable[float],
 
 
 def project_point(point: Iterable[float], candidate: CameraCandidate,
-                  sensor_aspect: float = 16 / 9, vertical_fov_deg: float = 35.0
+                  sensor_aspect: float = 16 / 9, vertical_fov_deg: float | None = None
                   ) -> tuple[float, float, float]:
     """Project a world point to normalized screen coordinates and positive depth."""
-    if sensor_aspect <= 0 or not 1 < vertical_fov_deg < 179:
+    if sensor_aspect <= 0:
         raise ValueError("invalid projection parameters")
+    # Full-frame 36x24 mm sensor convention unless an explicit FOV is supplied.
+    if vertical_fov_deg is None:
+        vertical_fov_deg = math.degrees(2 * math.atan(24.0 / (2 * candidate.focal_length_mm)))
+    if not 1 < vertical_fov_deg < 179:
+        raise ValueError("vertical_fov_deg must be between 1 and 179 degrees")
     right, up, forward = look_at_basis(candidate.position, candidate.target)
     delta = np.asarray(tuple(point), dtype=float) - np.asarray(candidate.position, dtype=float)
     x, y, z = float(delta @ right), float(delta @ up), float(delta @ forward)
@@ -89,7 +94,7 @@ def project_point(point: Iterable[float], candidate: CameraCandidate,
 
 
 def score_candidate(candidate: CameraCandidate, subjects: Iterable[Subject], *,
-                    aspect: float = 16 / 9, vertical_fov_deg: float = 35.0,
+                    aspect: float = 16 / 9, vertical_fov_deg: float | None = None,
                     safe_margin: float = 0.06, preferred_center: tuple[float, float] = (0.5, 0.5),
                     obstacles: Iterable[dict[str, Any]] = (),
                     scene_query: Any = None) -> CameraScore:
@@ -206,7 +211,7 @@ def scout_scene(scene: dict[str, Any], *, scene_query: Any = None) -> dict[str, 
     else:
         candidates = generate_candidate_families(subjects[0], float(scene.get("candidate_radius_m", 5)))
     scores = [score_candidate(c, subjects, aspect=float(scene.get("aspect", 16 / 9)),
-                              vertical_fov_deg=float(scene.get("vertical_fov_deg", 35)),
+                              vertical_fov_deg=(float(scene["vertical_fov_deg"]) if "vertical_fov_deg" in scene else None),
                               safe_margin=float(scene.get("safe_margin", .06)),
                               obstacles=scene.get("obstacles", []), scene_query=scene_query)
               for c in candidates]
