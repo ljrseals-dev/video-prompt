@@ -30,6 +30,7 @@ class ShotPlan(BaseModel):
     negative_prompt: str = DEFAULT_NEGATIVE
     seed: Optional[int] = Field(None, ge=0, lt=2**31)
     shots: List[Shot] = Field(min_length=1, max_length=24)
+    lexicon_context: Optional[str] = Field(None, max_length=12000)
 
     @property
     def total_duration_s(self) -> float:
@@ -46,7 +47,8 @@ class PlanRequest(BaseModel):
     # limits (set by the studio from config / backend)
     max_shot_s: float = 5.0
     max_total_s: float = 30.0
-    max_shots: int = 8
+    max_shots: int = 24
+    lexicon_context: Optional[str] = Field(None, max_length=12000)
 
 
 def _num(v: Any, default: float) -> float:
@@ -121,4 +123,5 @@ def sanitize(raw: Any, req: PlanRequest) -> ShotPlan:
     return ShotPlan(
         title=str(raw.get("title") or req.prompt[:60])[:120],
         preset=preset, aspect=aspect, negative_prompt=neg, seed=req.seed, shots=shots,
+        lexicon_context=req.lexicon_context,
     )
