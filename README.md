@@ -301,3 +301,14 @@ The photojournalism field-guide configuration adds textbook editorial coverage f
 - Python API: pxl2000.photojournalism.detect_photojournalism() and direct_photojournalism_action()
 
 The guardrails prohibit fabricated evidence, quotes, official insignia and captions; require attribution for official statements; preserve the presumption of innocence; exclude graphic homicide imagery; protect private data; and require truthful food presentation. Generated imagery is illustrative only and must never be represented as authentic news photography or insurance evidence. This is prompt direction, not fact verification or an authenticated photojournalism workflow.
+
+
+## Camera subject field guide
+
+Four new textbook camera profiles cover domino computing and falling-domino tracking, aerial/drone photography, baby-monitor demonstrations, and Western cinematography. The planner adds matching four-beat coverage and operational safeguards.
+
+- Guide: docs/CAMERA_SUBJECT_FIELD_GUIDE.md
+- Configuration: profiles/camera_subject_field_guide.json
+- Python API: pxl2000.camera_subjects.detect_camera_subject() and direct_camera_subject_action()
+
+Drone profiles require operator verification of applicable aviation rules, airspace and privacy restrictions. Baby-monitor demonstrations use an empty nursery or doll, avoid unsafe crib/device placement, and emphasize security and guardian consent. Domino coverage preserves the physical sequence and avoids unsupported scientific claims. Western coverage preserves period and screen-direction continuity.
