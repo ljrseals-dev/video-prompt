@@ -8,6 +8,14 @@
 
 It separates creative planning from rendering, makes model selection explicit, and preserves technical metadata alongside generated media. A built-in procedural backend exercises the pipeline without requiring a GPU or model weights.
 
+## Geospatial scene intelligence
+
+<p align="center">
+  <img src="docs/images/geospatial-camera-scout.svg" alt="ArcGIS geospatial ingestion and camera-scoring architecture" width="100%" />
+</p>
+
+The optional ArcGIS integration provides bounded, read-only terrain, building and road ingestion; local-coordinate scene normalization; elevation and viewshed analysis; scene interchange; and camera-scout obstacle proxies. Live services require an authorized ArcGIS application and configured service endpoints.
+
 ## Capability map
 
 | Area | What it provides | Important boundary |
@@ -17,7 +25,7 @@ It separates creative planning from rendering, makes model selection explicit, a
 | Virtual camera | 3CCD-style image character, exposure and encoding pipeline | Creative emulation, not physical sensor calibration |
 | Generation backends | Procedural, file-based and optional local Diffusers integration | Model weights are configured separately |
 | CLI and service | Local commands and HTTP integration surfaces | Configure authentication and deployment controls |
-
+| Geospatial integration | ArcGIS elevation, feature layers, roads, buildings, viewshed and scene export | Live services require credentials; engine payloads are not native runtime bindings |\n
 | Production metadata | Shot cards, continuity, provenance, media inspection and timeline foundations | Not a complete non-linear editor or automated semantic QA system |
 
 ## Project principles
@@ -176,19 +184,6 @@ provider and does not yet control a renderer. See
 - Engine coordinate contract: right-handed Y-up, column-major matrices, [0, 1] depth. Any future adapter must validate coordinate conversion and renderer consumption.
 - **Implementation status:** the game profiles and camera-math/scout documents are specifications only. No geometric camera solver, scene-query provider, server-side scout service, or engine renderer integration is claimed yet.
 
-## Human-eye and physiological game cameras
-
-A renderer-neutral first-person camera response model now lives in `pxl2000.physiology`.
-It provides binocular eye offsets, central/peripheral FOV parameters, gaze and focus inputs,
-smoothed pupil/light adaptation, gait-driven head bob, vestibulo-ocular yaw compensation,
-motion/shake hints, and explicit comfort overrides. It is designed for engine adapters,
-including The City of the Eye, Fight-Game and other game projects.
-
-See [Human-Eye Camera System](docs/HUMAN_EYE_CAMERA_SYSTEM.md). This is a deterministic
-gameplay approximation, not clinical physiology or a renderer implementation. Hardware
-eye tracking, stereo projection, foveated rendering, and engine-specific camera rig wiring
-remain adapter responsibilities. Users can disable simulated movement and shake.
-
 ## Camera heritage, digital cinema and period production
 
 PXL Director includes an offline, curated catalog spanning early Hollywood 35mm cameras,
@@ -224,3 +219,72 @@ for setup, scopes, OAuth verification, privacy disclosures, billing, token handl
 Google features are disabled until explicit local opt-in is configured. The consent registry
 is in `pxl2000.google_consent`; this is an operator-side safety gate, not a substitute for
 Google OAuth consent or Google verification. No Google credentials or cloud projects are bundled.
+
+
+## ArcGIS geospatial integration
+
+PXL Director includes explicit live ArcGIS adapters for PKCE sign-in, bounded FeatureServer
+ingestion, ephemeral elevation sampling, terrain line-of-sight, asynchronous viewshed jobs,
+and local ENU scene export. Buildings and roads are normalized from authorized feature layers;
+the scene export retains GIS coordinates and emits the documented right-handed Y-up game-engine
+coordinate contract. Building footprints can also become coarse camera-scout subjects and
+obstacle proxies.
+
+See [ArcGIS Architecture](docs/ARCGIS_ARCHITECTURE.md),
+[Geospatial Camera Mathematics](docs/GEOSPATIAL_CAMERA_MATHEMATICS.md), and
+[ArcGIS Authentication and Data Governance](docs/ARCGIS_AUTH_AND_DATA_GOVERNANCE.md).
+
+Install the optional Esri Python API only when needed:
+
+    pip install -e '.[arcgis]'
+
+The REST adapters use the existing HTTPX dependency; the Esri Python API extra is not required
+for these CLI workflows. Register an ArcGIS OAuth application and configure:
+
+    export PXL_ARCGIS_CLIENT_ID="your-app-id"
+    export PXL_ARCGIS_REDIRECT_URI="http://127.0.0.1:8765/callback"
+    # Optional for ArcGIS Enterprise:
+    export PXL_ARCGIS_PORTAL_URL="https://your-enterprise-portal.example.com"
+
+Then explicitly sign in:
+
+    pxl2000 arcgis login
+    pxl2000 arcgis status
+
+Feature ingestion and scene export:
+
+    pxl2000 arcgis ingest --buildings-url "https://host/arcgis/rest/services/Buildings/FeatureServer/0" --roads-url "https://host/arcgis/rest/services/Roads/FeatureServer/0" --origin-lon -89.4 --origin-lat 35.1 --origin-alt 0 --vertical-datum "verified source datum" --height-field HEIGHT_M --height-unit m --out production-scene.json --engine-target game_engine_docs --engine-out engine-scene.json --scout-out camera-scout.json
+
+Elevation point input JSON uses a points array of [longitude, latitude] pairs. Terrain-check input
+contains origin, grid dimensions, observer and target in local ENU metres. Viewshed observers
+input contains an observers array of [longitude, latitude] pairs. Example schemas are in the
+ArcGIS architecture guide. Use:
+
+    pxl2000 arcgis elevation --points-file elevation-points.json
+    pxl2000 arcgis terrain-check --points-file terrain-request.json
+    pxl2000 arcgis viewshed-submit --observers-file observers.json
+    pxl2000 arcgis viewshed-status JOB_ID
+    pxl2000 arcgis viewshed-result JOB_ID
+
+Live elevation and viewshed services can consume credits. Esri's current Elevation at-many-points
+terms prohibit permanently storing returned elevation values; terrain grids are in-memory only
+and excluded from scene export. Verify all service pricing, licenses, data attribution, source
+WKIDs and vertical datums before use. No live ArcGIS account or engine renderer was exercised
+by CI; these adapters are mocked in tests. The generic engine scene contract is implemented,
+while direct native runtime/renderer bindings remain future work.
+
+
+## Open California terrain and earthquake data
+
+The geospatial roadmap now specifies a free, no-login alternative to persistent Esri elevation
+sampling: downloadable USGS 3DEP DEMs (public domain) with local terrain measurement, plus
+separate USGS ComCat, USGS/CGS fault, California earthquake-hazard-zone and ShakeMap overlays.
+The proposed tools include elevation profiles, slope/aspect, terrain distance and bearing,
+local line-of-sight/viewshed, fault proximity, earthquake epicenter distance and hazard-zone
+intersection. This is a provider specification only; the `pxl2000 geo` commands and local
+raster/seismic adapters are not implemented yet.
+
+See [Open California Terrain and Earthquake Data](docs/OPEN_CALIFORNIA_TERRAIN_AND_EARTHQUAKE_DATA.md).
+This does not bypass Esri terms: Esri-returned elevation samples remain ephemeral and excluded
+from caches and exports. USGS 3DEP files are a separately licensed/public-domain source that can
+be retained locally with source metadata. CGS layers retain their own attribution/license rules.
