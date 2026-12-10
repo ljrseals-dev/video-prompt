@@ -249,3 +249,19 @@ and excluded from scene export. Verify all service pricing, licenses, data attri
 WKIDs and vertical datums before use. No live ArcGIS account or engine renderer was exercised
 by CI; these adapters are mocked in tests. The generic engine scene contract is implemented,
 while direct native runtime/renderer bindings remain future work.
+
+
+## Open California terrain and earthquake data
+
+The geospatial roadmap now specifies a free, no-login alternative to persistent Esri elevation
+sampling: downloadable USGS 3DEP DEMs (public domain) with local terrain measurement, plus
+separate USGS ComCat, USGS/CGS fault, California earthquake-hazard-zone and ShakeMap overlays.
+The proposed tools include elevation profiles, slope/aspect, terrain distance and bearing,
+local line-of-sight/viewshed, fault proximity, earthquake epicenter distance and hazard-zone
+intersection. This is a provider specification only; the `pxl2000 geo` commands and local
+raster/seismic adapters are not implemented yet.
+
+See [Open California Terrain and Earthquake Data](docs/OPEN_CALIFORNIA_TERRAIN_AND_EARTHQUAKE_DATA.md).
+This does not bypass Esri terms: Esri-returned elevation samples remain ephemeral and excluded
+from caches and exports. USGS 3DEP files are a separately licensed/public-domain source that can
+be retained locally with source metadata. CGS layers retain their own attribution/license rules.
