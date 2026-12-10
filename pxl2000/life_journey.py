@@ -58,7 +58,7 @@ LIFE_JOURNEY_DIRECTORS = {
         "guardrails": "keep tactics, weapons employment, breaching, targeting, evasion and operational procedures non-instructional and high-level; no real unit insignia or classified details unless authorized; do not imply the protagonist served in a real unit",
     },
     "christian_templar": {
-        "terms": ("warrior for christ", "warrior for christ", "christ templar", "christian templar", "templar", "knight templar", "faith warrior", "armor of god"),
+        "terms": ("warrior for christ", "christ templar", "christian templar", "templar", "knight templar", "faith warrior", "armor of god"),
         "approach": "symbolic Christian-knightly visual allegory: a modern man of faith represented through service, courage, humility and protection rather than violence",
         "coverage": ("quiet first-person view of a cross, open Bible and morning light in a personal study",
                      "medium cinematic portrait in historically inspired, non-combat Templar-style mantle or simple cross insignia, clearly presented as costume and allegory",
@@ -75,13 +75,29 @@ def detect_life_journey(prompt: str) -> Optional[str]:
                for term in profile["terms"] if term in text]
     return max(matches)[1] if matches else None
 
+def detect_life_journey_profiles(prompt: str) -> list[str]:
+    """Return all matched stages in the intended chronological story order."""
+    text = prompt.casefold()
+    order = ("church", "school", "work", "home_studio", "basketball_pov",
+             "military_training", "christian_templar")
+    matched = []
+    for name in order:
+        if any(term in text for term in LIFE_JOURNEY_DIRECTORS[name]["terms"]):
+            matched.append(name)
+    return matched
+
 def direct_life_journey_action(prompt: str, shot_index: int = 0) -> str:
-    """Append one continuous textbook POV beat and identity/safety guardrails."""
-    name = detect_life_journey(prompt)
-    if name is None:
+    """Append one continuous textbook POV beat and identity/safety guardrails.
+
+    If a prompt names several life stages, successive shots advance through those
+    stages chronologically. A single-stage prompt instead cycles that stage's coverage.
+    """
+    matched = detect_life_journey_profiles(prompt)
+    if not matched:
         return prompt
+    name = matched[shot_index % len(matched)]
     profile = LIFE_JOURNEY_DIRECTORS[name]
-    beat = shot_index % len(profile["coverage"])
+    beat = (shot_index // len(matched)) % len(profile["coverage"])
     identity = ("Maintain one consistent young Black male protagonist across the life arc: "
                 "stable facial identity, natural skin tone, hair and build continuity; age progression "
                 "only where the timeline calls for it; authentic individual style, never racial caricature. ")
