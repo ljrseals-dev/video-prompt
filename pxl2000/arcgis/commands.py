@@ -44,8 +44,10 @@ def run_extended(a) -> int:
         try:
             request=json.loads(Path(a.points_file).read_text(encoding="utf-8"))
             result=fetch_elevations(request["points"],access_token(),relative_to=request.get("relative_to","meanSeaLevel"))
-            print("NOTICE: elevation results are ephemeral; do not save or cache them.")
-            print(json.dumps(result,indent=2)); return 0
+            print("NOTICE: elevation results are ephemeral; values are not printed or written to disk.")
+            summary={k:result[k] for k in ("relative_to","spatial_reference","persistence")}
+            summary["sample_count"]=len(result["points"])
+            print(json.dumps(summary,indent=2)); return 0
         except Exception as exc:
             print(f"Elevation request failed: {exc}",file=sys.stderr); return 2
 
