@@ -66,3 +66,11 @@ def test_quaternion_slerp_and_eased_pose_interpolation():
                                    (0, 0, 0, 1), (0, 0, 0, 1), 0.5)
     assert pose["position_m"] == pytest.approx((5, 0, 0))
     assert pose["orientation_xyzw"] == pytest.approx((0, 0, 0, 1))
+
+
+def test_focal_length_changes_projection_when_fov_is_not_overridden():
+    wide = CameraCandidate("wide", (0, 0, 0), (0, 0, 10), focal_length_mm=24)
+    long = CameraCandidate("long", (0, 0, 0), (0, 0, 10), focal_length_mm=135)
+    wide_x = project_point((1, 0, 10), wide)[0]
+    long_x = project_point((1, 0, 10), long)[0]
+    assert abs(long_x - 0.5) > abs(wide_x - 0.5)
