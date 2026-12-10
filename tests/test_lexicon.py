@@ -72,3 +72,23 @@ def test_oewn_lmf_conversion_preserves_sense_ids_relations_and_examples(tmp_path
 def test_empty_query_rejected():
     with pytest.raises(ValueError, match="empty"):
         DualLexicon().lookup("  ")
+
+
+def test_prompt_context_lists_ambiguous_wordnet_senses_separately(tmp_path):
+    webster = tmp_path / "webster.jsonl"
+    wordnet = tmp_path / "wordnet.jsonl"
+    webster.write_text(json.dumps({
+        "headword": "crane", "definition": "A bird with long legs and neck.",
+    }) + "\n", encoding="utf-8")
+    wordnet.write_text("\n".join(json.dumps(x) for x in [
+        {"lemma": "crane", "pos": "n", "synset_id": "crane.n.01",
+         "definition": "large long-necked wading bird"},
+        {"lemma": "crane", "pos": "n", "synset_id": "crane.n.02",
+         "definition": "lifting machine used to move heavy objects"},
+    ]) + "\n", encoding="utf-8")
+    context = DualLexicon(webster, wordnet).context_for_prompt(
+        "A crane lifts a shipping container beside the harbor."
+    )
+    assert "OPEN_ENGLISH_WORDNET_2025" in context
+    assert "crane.n.01" in context and "crane.n.02" in context
+    assert "WEBSTER_1913 historical cross-reference" in context
