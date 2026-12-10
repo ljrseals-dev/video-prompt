@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "photojournalism_field_guide",
+  "editorial_mode": "textbook_photojournalism",
+  "default_look": {
+    "camera": "documentary handheld or locked tripod",
+    "lens": "35mm environmental, 50mm normal, 85mm portrait, 100mm macro detail",
+    "lighting": "available light; neutral white balance; no dramatic manipulation",
+    "color": "restrained, natural, reproducible",
+    "caption_metadata": ["creator", "capture_time", "location_precision", "source", "rights", "consent", "illustrative_status"]
+  },
+  "profiles": {
+    "insurance_documentation": {"module": "insurance_documentation", "evidence_mode": "actual capture only", "visual_rules": ["wide-context", "medium-damage-context", "scaled-detail", "orientation-return"], "privacy": ["redact-policy-identifiers", "minimize-addresses", "consent-for-identifiable-people"]},
+    "investigative_reporting": {"module": "investigative_reporting", "evidence_mode": "verified-source-only", "visual_rules": ["institution-context", "neutral-interview", "redacted-record-insert", "public-context"], "label_reenactments": true},
+    "police_public_information": {"module": "police_public_information", "evidence_mode": "attributed-official-statements", "visual_rules": ["briefing-wide", "spokesperson-medium", "public-context", "summary-wide"], "require_attribution": true},
+    "homicide_news": {"module": "homicide_news", "evidence_mode": "verified-facts-only", "visual_rules": ["non-graphic-location", "attributed-briefing", "verified-community-context", "dignified-wide"], "prohibited_visuals": ["bodies", "blood", "wounds", "graphic-reenactments"], "presumption_of_innocence": true},
+    "food_burger_photojournalism": {"module": "food_burger_photojournalism", "evidence_mode": "truthful-product-representation", "visual_rules": ["restaurant-context", "safe-preparation", "accurate-food-detail", "service-context"], "disclose_composites": true}
+  },
+  "global_rules": [
+    "Generated images are illustrations, never evidence or authentic press photographs.",
+    "Never fabricate captions, quotes, dates, identities, official insignia or source records.",
+    "Preserve provenance, rights, consent and editorial corrections.",
+    "Separate verified facts, allegations, official claims and commentary.",
+    "No graphic violence, victim exploitation, suspect guilt-implying imagery or private-data exposure."
+  ]
+}

@@ -290,3 +290,30 @@ See [Property, Design, Directory and Engineering Modules](docs/PROPERTY_DESIGN_D
 Professional directory records are limited to public work identity/contact channels. Residential
 addresses, personal phone numbers, family links, sensitive traits and private-person lookup are
 out of scope. Use licensed APIs, authorized feeds or operator-owned datasets only.
+
+
+## Photojournalism field guide
+
+The photojournalism field-guide configuration adds textbook editorial coverage for insurance documentation, investigative reporting, police public-information announcements, homicide news, and burger/food features. It uses a repeatable wide / medium / detail / context sequence with available-light realism, neutral color, source metadata and human editorial review.
+
+- Photojournalism Field Guide: docs/PHOTOJOURNALISM_FIELD_GUIDE.md
+- Machine-readable configuration: profiles/photojournalism_field_guide.json
+- Python API: pxl2000.photojournalism.detect_photojournalism() and direct_photojournalism_action()
+
+The guardrails prohibit fabricated evidence, quotes, official insignia and captions; require attribution for official statements; preserve the presumption of innocence; exclude graphic homicide imagery; protect private data; and require truthful food presentation. Generated imagery is illustrative only and must never be represented as authentic news photography or insurance evidence. This is prompt direction, not fact verification or an authenticated photojournalism workflow.
+
+
+## Camera subject field guide
+
+Four new textbook camera profiles cover domino computing and falling-domino tracking, aerial/drone photography, baby-monitor demonstrations, and Western cinematography. The planner adds matching four-beat coverage and operational safeguards.
+
+- Guide: docs/CAMERA_SUBJECT_FIELD_GUIDE.md
+- Configuration: profiles/camera_subject_field_guide.json
+- Python API: pxl2000.camera_subjects.detect_camera_subject() and direct_camera_subject_action()
+
+Drone profiles require operator verification of applicable aviation rules, airspace and privacy restrictions. Baby-monitor demonstrations use an empty nursery or doll, avoid unsafe crib/device placement, and emphasize security and guardian consent. Domino coverage preserves the physical sequence and avoids unsupported scientific claims. Western coverage preserves period and screen-direction continuity.
+
+
+## Life-journey and first-person POV field guide
+
+The optional life-journey director follows one consistent young Black man through church (including seated fifth/sixth-row POV), school, college, master's and PhD study, work, a home creative studio, first-person basketball dunks, non-operational military specialty training, and a peaceful symbolic Christian Templar-inspired chapter. It preserves identity and chronology without racial stereotyping or invented credentials. See `docs/LIFE_JOURNEY_FIELD_GUIDE.md` and `profiles/life_journey_field_guide.json`.

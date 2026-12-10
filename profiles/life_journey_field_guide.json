@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "name": "young_black_man_life_journey",
+  "editorial_mode": "continuous_character_life_arc_and_first_person_pov",
+  "protagonist": {
+    "description": "A young Black man portrayed as an individual with user-defined appearance, personality, family, community and beliefs.",
+    "continuity": [
+      "facial_identity",
+      "natural_skin_tone",
+      "hair",
+      "build",
+      "wardrobe_by_period",
+      "age_progression",
+      "voice_and_personality"
+    ],
+    "rule": "Race informs representation but never determines personality, ability, faith, occupation or behavior."
+  },
+  "profiles": {
+    "church": {
+      "module": "church",
+      "coverage": [
+        "fifth_or_sixth_row_seated_pov",
+        "congregation_head_turn",
+        "pulpit_sermon_view",
+        "sanctuary_closing"
+      ],
+      "constraints": [
+        "respectful_worship",
+        "no_fabricated_scripture_or_sermon"
+      ]
+    },
+    "education": {
+      "module": "school",
+      "stages": [
+        "school",
+        "college",
+        "masters",
+        "phd_research",
+        "dissertation_or_graduation"
+      ],
+      "coverage": [
+        "classroom_pov",
+        "study_over_shoulder",
+        "campus_or_lab",
+        "academic_milestone"
+      ],
+      "constraints": [
+        "no_fake_credentials_or_institutions"
+      ]
+    },
+    "career": {
+      "module": "work",
+      "coverage": [
+        "arrival",
+        "task_pov",
+        "collaboration",
+        "end_of_day"
+      ],
+      "constraints": [
+        "no_confidential_data_or_fake_employer_claims"
+      ]
+    },
+    "home_studio": {
+      "module": "home_studio",
+      "coverage": [
+        "studio_entry_pov",
+        "hands_on_creation",
+        "over_shoulder_session",
+        "wide_closing"
+      ],
+      "constraints": [
+        "no_fake_releases_or_endorsements"
+      ]
+    },
+    "basketball_pov": {
+      "module": "basketball_pov",
+      "coverage": [
+        "dribble_pov",
+        "drive_pov",
+        "takeoff_and_dunk_pov",
+        "landing_and_turn"
+      ],
+      "constraints": [
+        "plausible_biomechanics",
+        "continuous_ball_and_rim_geometry"
+      ]
+    },
+    "military_specialty": {
+      "module": "military_training",
+      "coverage": [
+        "equipment_preparation",
+        "classroom_or_technical_training",
+        "supervised_team_exercise",
+        "reflection"
+      ],
+      "constraints": [
+        "non_operational",
+        "no_real_unit_claims_or_classified_details"
+      ]
+    },
+    "christian_templar": {
+      "module": "christian_templar",
+      "coverage": [
+        "faith_study_pov",
+        "symbolic_templar_costume",
+        "peaceful_service",
+        "sunrise_reflection"
+      ],
+      "constraints": [
+        "fictional_symbolic_allegory",
+        "no_extremism_or_religious_supremacy",
+        "no_violence_glorification"
+      ]
+    }
+  },
+  "global_rules": [
+    "Keep the same protagonist recognizable throughout the chronology.",
+    "Use first-person perspective for requested embodied scenes; use third-person only when necessary for context.",
+    "Never infer personality or biography from race.",
+    "Represent education, military service, employment and religious affiliation as fictional unless the user supplies verified details.",
+    "Keep the Christian Templar motif symbolic, peaceful and non-extremist."
+  ]
+}
