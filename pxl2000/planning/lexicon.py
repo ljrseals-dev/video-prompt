@@ -112,6 +112,33 @@ class DualLexicon:
             },
         }
 
+    def context_for_prompt(self, prompt: str, max_terms: int = 6) -> str | None:
+        """Return compact, provenance-labelled candidates for ambiguous prompt words.
+
+        Only words with multiple Open English WordNet senses are included. Webster
+        remains a separate historical cross-reference and is never merged into a
+        WordNet definition. This supplies candidates to the planner; it does not
+        pretend that lexical lookup alone has selected the intended sense.
+        """
+        words = list(dict.fromkeys(
+            _key(word) for word in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", prompt)
+        ))
+        lines: list[str] = []
+        for word in words:
+            if len(lines) >= max_terms:
+                break
+            result = self.lookup(word)
+            senses = result["open_english_wordnet_2025"]["entries"]
+            if len(senses) < 2:
+                continue
+            lines.append(f"WORD: {word} [OPEN_ENGLISH_WORDNET_2025]")
+            for sense in senses[:8]:
+                lines.append(f"  {sense.get('entry_id') or 'sense'} ({sense.get('part_of_speech') or 'pos unknown'}): {sense['definition']}")
+            historical = result["webster_1913"]["entries"]
+            if historical:
+                lines.append(f"  WEBSTER_1913 historical cross-reference (separate source): {historical[0]['definition']}")
+        return "\\n".join(lines) if lines else None
+
     @staticmethod
     def _serialize(entry: LexiconEntry) -> dict[str, Any]:
         return {
