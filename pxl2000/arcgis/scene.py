@@ -123,7 +123,11 @@ def camera_scout_input(scene: dict, *, height_field: str | None = None, height_u
         center=(enu_center[0],enu_center[2],-enu_center[1])
         props=feature.get("properties") or {}
         if height_field and props.get(height_field) is not None:
-            try: radius=max(radius,float(props[height_field])*height_factors[height_unit]/2)
+            try:
+                height_m=float(props[height_field])*height_factors[height_unit]
+                if math.isfinite(height_m) and height_m>0:
+                    center=(center[0],center[1]+height_m/2,center[2])
+                    radius=math.sqrt(radius*radius+(height_m/2)**2)
             except (TypeError,ValueError): pass
         name=str(props.get("name") or props.get("building_name") or f"building_{index}")
         subjects.append({"name":name,"center":list(center),"radius_m":radius,"importance":1.0})
