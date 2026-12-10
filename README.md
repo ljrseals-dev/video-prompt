@@ -119,3 +119,18 @@ The deterministic planner now recognizes sports-action prompts for basketball, A
 - Python API: `pxl2000.cinematography.detect_sport()` and `direct_sports_action()`.
 
 The architecture document also specifies the planned storyboard, continuity ledger, camera trajectory, model capability registry, timeline/audio workflow, quality gates, resource management, and reproducibility manifest. Those are staged engineering targets; do not treat the specification as implementation evidence.
+
+
+## Documentary camera direction
+
+The shot planner recognizes broad documentary formats and adds corresponding coverage, lens, camera-movement and editorial guardrails:
+
+- **Public television / PBS-style:** patient establishing wides, stable interviews, observational detail, measured push/pull moves and evidence-led context.
+- **Natural history / National Geographic-style:** habitat-first coverage, respectful long-lens observation, macro detail, aerial geography and plausible animal behavior.
+- **Human-interest / Reader's Digest-style:** character-led scenes, warm natural light, conversational interviews, meaningful everyday inserts and restrained handheld/follow coverage.
+- **Investigative:** neutral interviews, sourced document inserts and clear separation of allegations from verified facts.
+- **Historical / biographical:** period-aware locations, sourced artifacts and clearly identified archival or reenactment material.
+
+These are broad documentary conventions, not official presets or a claim to reproduce proprietary productions. The system does not invent interviews, archival footage, evidence or historical facts. Generated illustrative scenes must not be misrepresented as authentic documentary footage.
+
+See [Documentary Camera Skills](docs/DOCUMENTARY_CAMERA_SKILLS.md). The Python API exposes `detect_documentary()` and `direct_documentary_action()` from `pxl2000.cinematography`.
