@@ -35,7 +35,7 @@ PLAN_JSON_SCHEMA = {
         "aspect": {"type": "string", "enum": ["16:9", "4:3", "9:16", "1:1"]},
         "negative_prompt": {"type": "string"},
         "shots": {
-            "type": "array", "minItems": 1, "maxItems": 8,
+            "type": "array", "minItems": 1, "maxItems": 24,
             "items": {
                 "type": "object",
                 "properties": {
@@ -60,7 +60,7 @@ Rules:
 - Each shot "prompt" is ONE paragraph describing what the camera sees: subject, setting, action, \
 lighting, camera framing/movement. Concrete and visual. No on-screen text, no dialogue.
 - Keep shots consistent with each other (same subject descriptions) so they cut together.
-- "duration_s": 2-5 seconds per shot. Use several shots only when the idea needs them.
+- "duration_s": no longer than the supplied per-shot maximum. Use enough sequential shots to cover the requested total duration.\n- For longer videos, vary shot size and camera movement while keeping subject, setting, wardrobe, props, and time-of-day consistent. Do not restart the story in each shot.
 - "light_level": 1.0 = bright studio/daylight, 0.3 = indoor evening, 0.05 = night / candle-lit. \
 Lower values give a grainier, noisier camera image - use them only when the scene is dark.
 - "aperture_f": 2.8 (default) to 8. Wider = brighter corners.
@@ -92,14 +92,15 @@ class RuleBasedPlanner(Planner):
         preset = req.preset or ("pxl2000" if any(k in text for k in _RETRO) else "broadcast")
         aspect = req.aspect or ("9:16" if any(k in text for k in _VERT)
                                 else "1:1" if any(k in text for k in _SQUARE) else "16:9")
-        total = min(req.duration_s or min(5.0, req.max_shot_s), req.max_total_s)
+        capacity = min(req.max_total_s, req.max_shots * req.max_shot_s)
+        total = min(req.duration_s or min(5.0, req.max_shot_s), capacity)
         n = min(req.max_shots, max(1, math.ceil(total / req.max_shot_s)))
         each = total / n
+        beats = [\n            "",\n            "Continue the same moment from a medium camera distance; preserve all established visual details.",\n            "Move to a close view of the same subject and ongoing action; preserve continuity.",\n            "Finish with a wider view that resolves the same action and maintains the established setting.",\n        ]
         raw = {
             "title": req.prompt[:60], "preset": preset, "aspect": aspect,
             "negative_prompt": DEFAULT_NEGATIVE,
-            "shots": [{"prompt": req.prompt, "duration_s": each, "light_level": light,
-                       "note": "rule-based plan (same prompt for each shot)"} for _ in range(n)],
+            "shots": [{"prompt": req.prompt + (beats[i % len(beats)] if i else ""),\n                       "duration_s": each, "light_level": light,\n                       "note": "rule-based continuity beat" if i else "rule-based opening shot"}\n                      for i in range(n)],
         }
         return sanitize(raw, req)
 
@@ -110,6 +111,8 @@ def _user_message(req: PlanRequest) -> str:
     if req.duration_s:
         bits.append(f"Target total length: {req.duration_s:g} seconds.")
     bits.append(f"Maximum {req.max_shot_s:g} seconds per shot, at most {req.max_shots} shots.")
+    if req.lexicon_context:
+        bits.append("LEXICAL DISAMBIGUATION REFERENCES (choose the sense that best fits the idea; these are separate source records, not interchangeable definitions):\\n" + req.lexicon_context)
     if req.preset:
         bits.append(f'Use preset "{req.preset}".')
     if req.aspect:
@@ -148,7 +151,7 @@ class LlamaCppPlanner(Planner):
                 messages=[{"role": "system", "content": SYSTEM_PROMPT},
                           {"role": "user", "content": _user_message(req)}],
                 response_format={"type": "json_object", "schema": PLAN_JSON_SCHEMA},
-                temperature=0.4, max_tokens=1200,
+                temperature=0.4, max_tokens=4000,
             )
             return sanitize(out["choices"][0]["message"]["content"], req)
         finally:
