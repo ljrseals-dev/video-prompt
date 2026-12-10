@@ -92,3 +92,19 @@ camera, frame transport, encoding, and API behavior, not for semantic image gene
 The output MP4 contains the rendered frames, and the JSON sidecar records the plan,
 camera, backend, frame count, duration, and timing. No model weights or dictionary
 corpora are bundled or fetched automatically.
+
+
+## Diffusers install and cinematic camera skills
+
+Install a PyTorch wheel that matches the host OS, Python version, and CUDA/ROCm/CPU target first; the project intentionally does not guess the accelerator wheel index:
+
+```sh
+python -m pip install --upgrade pip
+python -m pip install -e '.[gen,server]'
+# or: python -m pip install -r requirements-gen.txt -r requirements-server.txt
+pxl2000 doctor
+```
+
+For an offline host, stage all compatible wheels on a connected machine with `pip download -r requirements-gen.txt -r requirements-server.txt -d wheels/`, transfer the wheels and model files, then install with `pip install --no-index --find-links wheels -r requirements-gen.txt -r requirements-server.txt`. Install the matching PyTorch accelerator wheel separately if it is not present in the wheelhouse. No model weights are installed by pip.
+
+See [Cinematic Camera Movement Skills](docs/CINEMATIC_CAMERA_MOVEMENT_SKILLS.md) for dolly, truck, pan/tilt, crane, orbit, gimbal, handheld, aerial, rack-focus, continuity, and ready-to-use shot recipes. These are prompt skills for the video model, not a geometric camera-control engine; verify actual motion with your checkpoint.
