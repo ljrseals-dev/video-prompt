@@ -51,8 +51,8 @@ def fetch_local_elevation_grid(frame, token: str, *, width_m: float, height_m: f
     """
     from .coordinates import local_to_wgs84
     from .terrain import ElevationGrid
-    if not math.isfinite(width_m) or not math.isfinite(height_m) or width_m <= 0 or height_m <= 0:
-        raise ValueError("grid width and height must be positive finite metres")
+    if not math.isfinite(width_m) or not math.isfinite(height_m) or width_m <= 0 or height_m <= 0 or width_m > 50000 or height_m > 50000:
+        raise ValueError("grid width and height must be positive finite metres and no more than 50 km")
     if not 2 <= columns <= 10 or not 2 <= rows <= 10 or columns * rows > 100:
         raise ValueError("grid dimensions must be 2..10 per axis and at most 100 samples")
     east_values=[-width_m/2 + i*width_m/(columns-1) for i in range(columns)]
