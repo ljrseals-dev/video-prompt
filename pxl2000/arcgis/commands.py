@@ -33,7 +33,7 @@ def run_extended(a) -> int:
                 engine_path=export_engine_scene(scene,a.engine_target,a.engine_out)
                 print(f"engine adapter export: {engine_path} ({a.engine_target})")
             if a.scout_out:
-                scout=camera_scout_input(scene,height_field=a.height_field)
+                scout=camera_scout_input(scene,height_field=a.height_field,height_unit=a.height_unit)
                 Path(a.scout_out).write_text(json.dumps(scout,indent=2)+"\n",encoding="utf-8")
                 print(f"camera scout input: {a.scout_out}")
             return 0
