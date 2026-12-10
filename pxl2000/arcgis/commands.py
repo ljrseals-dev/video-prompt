@@ -23,10 +23,15 @@ def run_extended(a) -> int:
             buildings=adapter.query_all(a.buildings_url,max_features=a.max_features)
             roads=adapter.query_all(a.roads_url,max_features=a.max_features)
             frame=LocalFrame(a.origin_lon,a.origin_lat,a.origin_alt)
-            scene=build_scene(buildings,roads,frame,vertical_datum=a.vertical_datum,scene_name=a.name)
+            scene=build_scene(buildings,roads,frame,vertical_datum=a.vertical_datum,scene_name=a.name,
+                height_field=a.height_field,height_unit=a.height_unit)
             target=export_scene(scene,a.out)
             print(f"scene exported: {target}")
             print(f"buildings: {len(buildings['features'])}; roads: {len(roads['features'])}")
+            if a.engine_out:
+                from .engine_adapters import export_engine_scene
+                engine_path=export_engine_scene(scene,a.engine_target,a.engine_out)
+                print(f"engine adapter export: {engine_path} ({a.engine_target})")
             if a.scout_out:
                 scout=camera_scout_input(scene,height_field=a.height_field)
                 Path(a.scout_out).write_text(json.dumps(scout,indent=2)+"\n",encoding="utf-8")
