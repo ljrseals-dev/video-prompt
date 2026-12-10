@@ -264,7 +264,8 @@ def cmd_arcgis(a) -> int:
                                      "spatialReference", "initialExtent", "fullExtent") if k in info}
         print(json.dumps(safe, indent=2, default=str))
         return 0
-    return 2
+    from .arcgis.commands import run_extended
+    return run_extended(a)
 
 
 def main(argv=None) -> int:
@@ -338,8 +339,26 @@ def main(argv=None) -> int:
 
 
     p = sub.add_parser("arcgis", help="inspect ArcGIS sources and geospatial configuration")
-    p.add_argument("action", choices=["status", "sources", "inspect"])
+    p.add_argument("action", choices=["status", "sources", "inspect", "login", "ingest", "elevation", "viewshed-submit", "viewshed-status", "viewshed-result"])
     p.add_argument("url", nargs="?", help="HTTPS ArcGIS REST service URL for inspect")
+    p.add_argument("--buildings-url")
+    p.add_argument("--roads-url")
+    p.add_argument("--origin-lon", type=float)
+    p.add_argument("--origin-lat", type=float)
+    p.add_argument("--origin-alt", type=float, default=0.0)
+    p.add_argument("--vertical-datum", default="unknown; operator must verify")
+    p.add_argument("--name", default="ArcGIS production scene")
+    p.add_argument("--out", default="arcgis-scene.json")
+    p.add_argument("--scout-out")
+    p.add_argument("--height-field")
+    p.add_argument("--max-features", type=int, default=5000)
+    p.add_argument("--points-file")
+    p.add_argument("--observers-file")
+    p.add_argument("--job-id")
+    p.add_argument("--maximum-distance", type=float, default=5000)
+    p.add_argument("--dem-resolution", choices=["FINEST","10m","24m","30m","90m"], default="FINEST")
+    p.add_argument("--observer-height", type=float, default=1.75)
+    p.add_argument("--surface-offset", type=float, default=0.0)
     p.set_defaults(fn=cmd_arcgis)
 
     p = sub.add_parser("models")
