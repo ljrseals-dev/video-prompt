@@ -63,10 +63,12 @@ or bundled. WordNet LMF XML can be converted offline with
 contextual sense selection; definitions are never merged. See
 [`docs/LEXICON_SOURCES.md`](docs/LEXICON_SOURCES.md) for data formats and provenance.
 
-
 ## Short and long prompt-to-video renders
 
-The default planning budget is now **up to 120 seconds across 24 shots**. Prompts that say\n"short clip/video" default to 8 seconds, "medium clip/video" to 30 seconds, and\n"long clip/video" to 90 seconds; numeric durations such as "12 seconds" or\n"2-minute video" are parsed directly. An explicit CLI/API duration always takes priority. Set
+The default planning budget is now **up to 120 seconds across 24 shots**. Prompts that say
+"short clip/video" default to 8 seconds, "medium clip/video" to 30 seconds, and
+"long clip/video" to 90 seconds; numeric durations such as "12 seconds" or
+"2-minute video" are parsed directly. An explicit CLI/API duration always takes priority. Set
 `STUDIO_MAX_SECONDS` and `STUDIO_MAX_SHOTS` to lower or raise that budget (the
 plan schema currently supports at most 24 shots). Every generated shot is kept within
 the selected model profile's per-shot frame limit; longer requests are split into
@@ -93,7 +95,6 @@ The output MP4 contains the rendered frames, and the JSON sidecar records the pl
 camera, backend, frame count, duration, and timing. No model weights or dictionary
 corpora are bundled or fetched automatically.
 
-
 ## Diffusers install and cinematic camera skills
 
 Install a PyTorch wheel that matches the host OS, Python version, and CUDA/ROCm/CPU target first; the project intentionally does not guess the accelerator wheel index:
@@ -109,17 +110,13 @@ For an offline host, stage all compatible wheels on a connected machine with `pi
 
 See [Cinematic Camera Movement Skills](docs/CINEMATIC_CAMERA_MOVEMENT_SKILLS.md) for dolly, truck, pan/tilt, crane, orbit, gimbal, handheld, aerial, rack-focus, continuity, and ready-to-use shot recipes. These are prompt skills for the video model, not a geometric camera-control engine; verify actual motion with your checkpoint.
 
-
 ## Cinematic Director and sports action
 
-The deterministic planner now recognizes sports-action prompts for basketball, American football, soccer, baseball, hockey, tennis, motorsport, combat sports, gymnastics, skateboarding, and track & field. It adds sport-specific coverage beats, camera movement, broadcast lens language, and continuity constraints while preserving the user's original prompt. This is prompt direction; it does not provide live sports data, athlete tracking, geometric camera control, or guaranteed biomechanical correctness.
+The deterministic planner recognizes sports-action prompts for basketball, American football, soccer, baseball, hockey, tennis, motorsport, combat sports, gymnastics, skateboarding, and track & field. It adds sport-specific coverage beats, camera movement, broadcast lens language, and continuity constraints while preserving the user's original prompt. This is prompt direction; it does not provide live sports data, athlete tracking, geometric camera control, or guaranteed biomechanical correctness.
 
 - [Cinematic camera movement skills](docs/CINEMATIC_CAMERA_MOVEMENT_SKILLS.md)
 - [Cinematic Director architecture and delivery gates](docs/CINEMATIC_DIRECTOR_ARCHITECTURE.md)
 - Python API: `pxl2000.cinematography.detect_sport()` and `direct_sports_action()`.
-
-The architecture document also specifies the planned storyboard, continuity ledger, camera trajectory, model capability registry, timeline/audio workflow, quality gates, resource management, and reproducibility manifest. Those are staged engineering targets; do not treat the specification as implementation evidence.
-
 
 ## Documentary camera direction
 
@@ -135,17 +132,13 @@ These are broad documentary conventions, not official presets or a claim to repr
 
 See [Documentary Camera Skills](docs/DOCUMENTARY_CAMERA_SKILLS.md). The Python API exposes `detect_documentary()` and `direct_documentary_action()` from `pxl2000.cinematography`.
 
-
 ## Production pipeline foundations
 
-The branch now includes serializable Python foundations for:
-- Storyboard shot cards with stable IDs, ordering, approval flags, and JSON import/export.
-- A continuity ledger for character/prop/location state and missing-state reports.
-- Typed camera trajectory points with coordinate declarations, normalized quaternion validation, and explicit `prompt_only`, `renderer_controlled`, or approximation modes.
-- An offline model capability registry with explicit local paths and optional SHA-256 verification of declared checkpoint files.
-- A non-rendering edit timeline for clip placement and duration calculation.
-- Audio track/mix-plan metadata for dialogue, narration, ambience, foley, music and effects.
-- Render provenance metadata and local file hashing.
-- A technical media inspection helper that invokes local `ffprobe` when available.
+The branch includes serializable foundations for storyboard shot cards, continuity ledgers, typed camera trajectories, offline model capability metadata, edit timelines, audio plans, provenance hashes, and technical media inspection. These are data contracts and local utilities, not yet a connected end-to-end editor, audio mixer, subject tracker, visual continuity detector, or geometric camera renderer.
 
-These are data contracts and local utilities, not yet a connected end-to-end editor, audio mixer, model marketplace, subject tracker, visual continuity detector, or geometric camera renderer. The audio plan does not synthesize or mix sound. The quality helper does not assess semantic correctness or visual quality. See [the director architecture and delivery gates](docs/CINEMATIC_DIRECTOR_ARCHITECTURE.md).
+## Game engines and cinematic camera mathematics
+
+- [Game-engine integration contract](docs/GAME_ENGINE_INTEGRATION.md) connects planning profiles to `game-engine-docs`, Modern Cinema / Engine Cinema, Fight-Game, and The City of the Eye without copying or falsely claiming to execute their C++ code.
+- [Camera Mathematics and Pre-Shot Scout](docs/CAMERA_MATHEMATICS_AND_PRE_SHOT_SCOUT.md) specifies the mathematical director: screen-space composition objectives, quaternion/SO(3) motion, spline paths, visibility and occlusion prediction, collision-aware trajectory optimization, temporal smoothing, and a pre-shot scene survey that returns ranked camera alternatives.
+- Engine coordinate contract: right-handed Y-up, column-major matrices, [0, 1] depth. Any future adapter must validate coordinate conversion and renderer consumption.
+- **Implementation status:** the game profiles and camera-math/scout documents are specifications only. No geometric camera solver, scene-query provider, server-side scout service, or engine renderer integration is claimed yet.
