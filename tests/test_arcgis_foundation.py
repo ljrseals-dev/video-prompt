@@ -34,3 +34,18 @@ def test_credentials_are_not_guessed():
 
 def test_catalog_has_sources():
     assert {x["id"] for x in list_sources()} >= {"terrain_elevation","world_imagery","world_topo","custom_feature_layer"}
+
+def test_rest_client_sends_bearer_token_in_header_only():
+    import httpx
+    from pxl2000.arcgis.client import ArcGISRestClient
+    seen={}
+    def handler(request):
+        seen["authorization"]=request.headers.get("authorization")
+        seen["query"]=request.url.query.decode() if isinstance(request.url.query,bytes) else request.url.query
+        return httpx.Response(200,json={"name":"demo"})
+    transport=httpx.MockTransport(handler)
+    result=ArcGISRestClient(token="secret-test-token",transport=transport).service_info(
+        "https://example.com/arcgis/rest/services/demo/MapServer")
+    assert result["name"] == "demo"
+    assert seen["authorization"] == "Bearer secret-test-token"
+    assert "secret-test-token" not in seen["query"]
