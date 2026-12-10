@@ -1,68 +1,96 @@
 # ArcGIS Architecture for PXL Director
 
-Status: initial offline-first foundation. This is not a complete ArcGIS product integration.
-The REST client, local coordinate transforms, elevation-grid analysis and source catalog are
-implemented as a starting layer. Live service access, imagery downloads, ArcGIS OAuth, scene
-export adapters and engine integrations remain future work.
+Status: live-service adapters and scene-export foundations implemented. No account has been
+configured and no authenticated/live service call is claimed by this repository change.
 
-## Architecture
+## Data flow
 
-1. **Provider boundary** — read-only ArcGIS REST client for user-supplied HTTPS service URLs.
-   Public services may work without credentials; secured services accept an explicit
-   `PXL_ARCGIS_TOKEN`. No interactive login, token refresh or credential discovery occurs.
-2. **Source catalog** — declarative catalog of example elevation, imagery, topographic and
-   user-owned feature-layer sources. Verify service availability, terms, attribution and
-   authentication before use.
-3. **Coordinate layer** — WGS84 longitude/latitude/altitude to a local east-north-up frame.
-   The current tangent-plane approximation is suitable for local scenes, not continental
-   distances or survey-grade geodesy. Preserve source WKID, vertical datum and units in
-   production datasets.
-4. **Offline spatial core** — elevation grids support bilinear sampling and sampled terrain
-   line-of-sight. Unknown grid coverage returns unknown visibility rather than a false clear.
-   This check does not account for buildings, trees, weather, refraction or dynamic objects.
-5. **Cinematic layer** — future terrain, urban, aerial, documentary and sports scouts will
-   consume normalized spatial data and submit candidate poses to the camera scorer.
-6. **Engine adapters** — future adapters convert local ENU data to each engine's documented
-   coordinate and matrix convention; no renderer control is claimed.
+1. User supplies authorized HTTPS FeatureServer layer URLs for buildings and roads.
+2. ArcGISFeatureLayer reads layer metadata, then queries features with bounded pagination or
+   object-ID batches. A configurable maximum feature count limits memory and network use.
+3. EsriJSON point, multipoint, polyline and polygon geometries are normalized to GeoJSON.
+   The source service URL, layer name, geometry type, source WKID and output WKID accompany data.
+4. WGS84 coordinates are transformed to a local ENU metric frame. Vertical datum is mandatory
+   at scene export time; the operator must verify that source Z values and frame altitude agree.
+5. Scene export preserves ENU geometry and creates a documented game-engine coordinate view:
+   right-handed Y-up, column-major, [0,1] projection depth, with ENU mapped to
+   (east, up, -north). This matches the documented game-engine-docs / Modern Cinema contract.
+6. The camera-scout adapter builds subject and conservative obstacle proxies from building
+   geometry. The existing camera scorer can rank candidate poses; the proxies are not mesh
+   collision and do not replace the engine's final scene query.
 
-## Authentication and privacy
+## Live elevation and terrain analysis
 
-- The REST client is read-only and requires HTTPS.
-- Tokens are read from `PXL_ARCGIS_TOKEN` only when explicitly provided and sent in an HTTPS Authorization bearer header, not query parameters.
-- Never put tokens in URLs, source files, scene JSON, logs, screenshots or committed configs.
-- Configure `PXL_ARCGIS_PORTAL_URL` only as deployment metadata; the foundation does not
-  perform OAuth or exchange credentials.
-- Treat imagery, feature data and elevation as licensed third-party data. Preserve attribution,
-  terms, credits, source URL, retrieval date, spatial reference and cache restrictions.
-- Avoid collecting precise location data unless the user explicitly supplies it for the
-  location-scouting task. Scene files may reveal sensitive locations; keep them local by default.
+- ArcGIS Elevation at-many-points accepts up to 100 WGS84 points per request. The adapter can
+  assemble an in-memory local elevation grid of up to 10 by 10 samples and run terrain-only
+  line-of-sight checks.
+- Elevation values are marked ephemeral. Esri's current service documentation says these
+  returned elevation values cannot be permanently stored. Do not cache, write them to scene
+  files, manifests, logs, datasets or generated assets. The terrain-check CLI returns only the
+  visibility result and request metadata, not the sampled grid.
+- The elevation service requires an ArcGIS Location Platform or ArcGIS Online account and an
+  appropriately privileged access token. Usage may be billable; review current pricing before
+  using the endpoint.
+- The Viewshed adapter submits an asynchronous ArcGIS Elevation GP job and exposes status/result
+  retrieval. It supports up to 1,000 observer points, a maximum distance up to 50 km, and
+  selectable DEM resolution. Service resolution/coverage affects accuracy and runtime.
+- Viewshed results represent terrain-surface visibility. They do not include building,
+  vegetation, moving-object, atmospheric or renderer-specific occlusion unless those data are
+  explicitly part of the source analysis.
 
-## Coordinate and camera conventions
+## Feature-layer ingestion
 
-The GIS layer uses WGS84 longitude/latitude and metres for local ENU coordinates. Camera
-mathematics and engine adapters must explicitly convert ENU into the target engine frame.
-Never assume EPSG:4326 degrees are metres or that vertical elevation shares the horizontal
-datum. For production-grade projects, use an authoritative projected CRS and geodetic library
-rather than the local approximation.
+Use explicit layer URLs such as a FeatureServer layer endpoint ending in /FeatureServer/{id}.
+The adapter reads the layer's object ID field, maxRecordCount and pagination capability. If
+pagination is unavailable, it retrieves bounded object-ID batches. It never edits source layers.
+The default output spatial reference is WKID 4326; the source WKID is retained as provenance.
+Large layers are truncated at the configured max_features limit and flagged in output metadata.
+
+The first normalization supports point, multipoint, polyline and polygon EsriJSON. It does not
+currently decode multipatch/3D Object Scene Layer binary payloads, textures, material resources,
+true curves, raster tiles or full BIM semantics. Use FeatureServer polygon footprints and
+attributes for this first building geometry path; use an authorized SceneServer/3D Object layer
+adapter as a distinct future implementation.
+
+## OAuth and credentials
+
+- Desktop CLI login uses ArcGIS OAuth Authorization Code with PKCE and a loopback callback.
+- Set PXL_ARCGIS_CLIENT_ID to an OAuth app registered with the exact PXL_ARCGIS_REDIRECT_URI.
+- Default redirect: http://127.0.0.1:8765/callback. Register it in the ArcGIS OAuth app.
+- PXL_ARCGIS_PORTAL_URL may point to ArcGIS Online or an authorized Enterprise portal.
+- The CLI stores token JSON in a user config file with mode 0600 where supported. This is
+  permission-restricted, not encrypted; use OS keychain or a secret manager on shared systems.
+- An explicit PXL_ARCGIS_TOKEN environment variable takes precedence. Never log or commit tokens.
+- OAuth login is initiated only by the operator using the CLI; no background login occurs.
 
 ## CLI
 
-- `pxl2000 arcgis status` — report configured portal and whether a token is present (never print it).
-- `pxl2000 arcgis sources` — list catalog source IDs and intended use.
-- `pxl2000 arcgis inspect URL` — query service metadata (requires network when run).
+- pxl2000 arcgis status
+- pxl2000 arcgis login
+- pxl2000 arcgis sources
+- pxl2000 arcgis inspect HTTPS_LAYER_OR_SERVICE_URL
+- pxl2000 arcgis ingest --buildings-url URL --roads-url URL --origin-lon LON --origin-lat LAT --vertical-datum DATUM --out scene.json [--scout-out scout.json]
+- pxl2000 arcgis elevation --points-file points.json
+- pxl2000 arcgis terrain-check --points-file terrain_request.json
+- pxl2000 arcgis viewshed-submit --observers-file observers.json
+- pxl2000 arcgis viewshed-status JOB_ID
+- pxl2000 arcgis viewshed-result JOB_ID
 
-## Future milestones
+All live requests are initiated by an explicit CLI command. Elevation and viewshed operations can
+consume service credits. No request is made automatically during prompt planning or rendering.
 
-- Secure OAuth authorization-code flow with state/PKCE and token storage.
-- Layer discovery, pagination, rate limits, retries and response-size caps.
-- Elevation profile acquisition with datum/resolution metadata.
-- Feature-layer normalization for buildings, roads, venues and obstacles.
-- Viewshed and visibility calculations against actual terrain/mesh geometry.
-- Scene export with source provenance and engine-specific transforms.
-- Terrain/urban/aerial/documentary/sports camera scouts and real engine consumption.
+## Coordinate and engine conventions
+
+GIS source coordinates are not game-engine coordinates. The scene contains both local ENU
+geometry (east, north, up) and a separately transformed engine layer (east, up, -north).
+The transform is a local tangent approximation, suitable only for local production scenes.
+For survey-grade work, use a verified projected CRS/geodetic transformation and authoritative
+vertical datum. The documented engine contract is only asserted for game-engine-docs and
+Modern Cinema / Engine Cinema; other engine targets need separately verified adapters.
 
 ## Validation boundary
 
-Unit tests are authored for coordinate round-tripping, interpolation, terrain visibility,
-URL validation, token defaults and catalog loading. They have not yet been executed in this
-change; no live ArcGIS service or authenticated account is claimed.
+Unit tests cover mocked HTTP responses, pagination, geometry conversion, elevation request
+limits, viewshed job submission and ENU-to-engine conversion. No live ArcGIS account, service,
+billing configuration, OAuth client, real elevation result, or game engine renderer has been
+tested by this change.
