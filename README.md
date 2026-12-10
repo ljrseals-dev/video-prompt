@@ -1,17 +1,32 @@
-# PXL-2000 → Broadcast Camera → Video Generation Studio
+# PXL Director — Cinematic Video Production & Virtual Camera Studio
 
-The original PXL-2000-evolved 3CCD camera model, now the **virtual video camera** at the end of
-a generation pipeline. A video model (run fully offline) hands over frames; the camera shoots
-them through lens → dichroic prism → 3CCD (shot/read/dark noise, PRNU, QE, full well) →
-auto-gain → encoder, and writes **master** + optional PXL-2000 **cassette** copies as mp4.
+<p align="center">
+  <img src="docs/images/pxl-director-overview.svg" alt="PXL Director production pipeline" width="100%" />
+</p>
 
-```
-prompt ─► Planner (offline LLM or rules) ─► ShotPlan ─► VideoBackend (local diffusion model)
-                                                              │ frames
-                                  mp4 + sidecar json ◄─ Recorder ◄─ VideoCamera
-```
+**PXL Director** is an extensible prompt-to-video production toolkit combining cinematic shot planning, camera and optics knowledge, local generation backends, a virtual 3CCD camera pipeline, and reproducible media delivery.
 
-Needs no GPU or model to try: a built-in test-pattern backend runs the whole chain.
+It separates creative planning from rendering, makes model selection explicit, and preserves technical metadata alongside generated media. A built-in procedural backend exercises the pipeline without requiring a GPU or model weights.
+
+## Capability map
+
+| Area | What it provides | Important boundary |
+|---|---|---|
+| Prompt and shot planning | Duration-aware shot plans, continuity and editorial structure | Planning cannot guarantee a model's visual output |
+| Cinematography | Lens language, camera movement, sports and documentary coverage | Prompt direction is not physical camera control |
+| Virtual camera | 3CCD-style image character, exposure and encoding pipeline | Creative emulation, not physical sensor calibration |
+| Generation backends | Procedural, file-based and optional local Diffusers integration | Model weights are configured separately |
+| CLI and service | Local commands and HTTP integration surfaces | Configure authentication and deployment controls |
+
+| Production metadata | Shot cards, continuity, provenance, media inspection and timeline foundations | Not a complete non-linear editor or automated semantic QA system |
+
+## Project principles
+
+- **Local-first:** no model weights or data corpora are silently downloaded.
+- **Explicit configuration:** choose compatible model, accelerator and service settings.
+- **Reproducibility:** deterministic components and sidecar metadata support inspection.
+- **Provenance-aware:** distinguish source data, generated material and editorial intent.
+- **Honest boundaries:** documented foundations are not described as finished renderers or certified engineering tools.
 
 ## Quick start
 
@@ -21,7 +36,7 @@ python -m pxl2000 doctor
 python -m pxl2000 render "a lighthouse at dusk" -o out --duration 3 --preset broadcast_dual
 python -m pxl2000 render "1987 pixelvision birthday party" -o out_pxl --duration 3
 python -m pxl2000 shoot some_clip.mp4 -o out --preset pxl2000      # camera as post-process
-python -m pytest                                                   # 108 tests
+python -m pytest                                                   # run the test suite
 ```
 
 Real generation + offline LLM: see **docs/OFFLINE_MODELS.md**. System design, API and how to plug
