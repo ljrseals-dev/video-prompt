@@ -77,6 +77,30 @@ class Planner(ABC):
         """Release any model memory (the LLM must not sit on VRAM the video model needs)."""
 
 
+def infer_duration_s(prompt: str) -> Optional[float]:
+    """Infer a clip length only when the prompt explicitly asks for one.
+
+    Explicit numeric lengths win; qualitative short/medium/long labels provide
+    sensible defaults. Callers can always override this with duration_s.
+    """
+    seconds = re.search(r"\\b(\\d+(?:\\.\\d+)?)\\s*(?:seconds?|secs?|s)\\b", prompt, re.I)
+    if seconds:
+        return float(seconds.group(1))
+    minutes = re.search(r"\\b(\\d+(?:\\.\\d+)?)\\s*(?:minutes?|mins?)\\b", prompt, re.I)
+    if minutes:
+        return float(minutes.group(1)) * 60.0
+    hyphen_minutes = re.search(r"\\b(\\d+(?:\\.\\d+)?)-minute\\b", prompt, re.I)
+    if hyphen_minutes:
+        return float(hyphen_minutes.group(1)) * 60.0
+    if re.search(r"\\bshort\\s+(?:clip|video|film)\\b", prompt, re.I):
+        return 8.0
+    if re.search(r"\\bmedium\\s+(?:clip|video|film)\\b", prompt, re.I):
+        return 30.0
+    if re.search(r"\\blong\\s+(?:clip|video|film)\\b", prompt, re.I):
+        return 90.0
+    return None
+
+
 # ---------------------------------------------------------------------------- rules
 _DARK = ("night", "dark", "candle", "moonlit", "dim", "midnight", "cave", "campfire", "lantern")
 _RETRO = ("pixelvision", "pxl", "toy camera", "kiddiecorder", "fisher-price", "fisher price",
