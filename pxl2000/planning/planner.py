@@ -117,7 +117,7 @@ def _user_message(req: PlanRequest) -> str:
         bits.append(f"Target total length: {req.duration_s:g} seconds.")
     bits.append(f"Maximum {req.max_shot_s:g} seconds per shot, at most {req.max_shots} shots.")
     if req.lexicon_context:
-        bits.append("LEXICAL DISAMBIGUATION REFERENCES (choose the sense that best fits the idea; these are separate source records, not interchangeable definitions):\\n" + req.lexicon_context)
+        bits.append("LEXICAL DISAMBIGUATION REFERENCES (choose the sense that best fits the idea; these are separate source records, not interchangeable definitions):\n" + req.lexicon_context)
     if req.preset:
         bits.append(f'Use preset "{req.preset}".')
     if req.aspect:
