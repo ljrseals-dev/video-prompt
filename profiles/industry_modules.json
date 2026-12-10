@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "modules": [
+    {"id":"commercial_real_estate","label":"Commercial real-estate listings","capabilities":["office retail industrial multifamily land mixed-use listings","lease and sale metadata","property geolocation","listing provenance and licensing"],"provider_state":"adapter interface only"},
+    {"id":"property_modeling","label":"Property and 3D modeling","capabilities":["site and terrain context","building shells and interiors","IFC Revit DWG DXF OBJ FBX glTF USD asset references","coordinate reference and unit metadata"],"provider_state":"asset metadata contracts only"},
+    {"id":"fashion_design","label":"Fashion design and modeling","capabilities":["collection and season planning","materials colorways size ranges","garment and accessory 3D asset references","technical pack references"],"provider_state":"design metadata contracts only"},
+    {"id":"architecture_blueprints","label":"Architecture and blueprint design","capabilities":["drawing register and revision control","architectural and consultant discipline sheets","BIM model references","issue and approval status"],"provider_state":"document metadata contracts only"},
+    {"id":"engineering","label":"Engineering disciplines","capabilities":["structural civil geotechnical MEP fire protection environmental transportation survey","project phase and jurisdiction metadata","code register references","review and approval status"],"provider_state":"project metadata contracts only"},
+    {"id":"yellow_pages_business_directory","label":"Yellow Pages-style business directory","capabilities":["licensed public business listings","categories addresses business phone websites","provider attribution and listing provenance"],"provider_state":"provider adapter not connected"},
+    {"id":"white_pages_professional_directory","label":"White Pages-style professional directory","capabilities":["public professional profiles","work contact channels","organization and professional category"],"provider_state":"professional-only; no residential people search"}
+  ],
+  "integration_rules": [
+    "No scraping or bulk harvesting of third-party listings.",
+    "Use provider-authorized APIs, licensed feeds or user-owned datasets.",
+    "Preserve source, retrieval time, license, attribution and freshness metadata.",
+    "No private residential addresses, personal phone numbers, family links, sensitive traits or identity enrichment.",
+    "No automated decisions about tenants, buyers, sellers, applicants, employees or professionals.",
+    "Blueprints and engineering outputs are reference/document-management data, not stamped plans or professional approval."
+  ]
+}

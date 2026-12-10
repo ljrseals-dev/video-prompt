@@ -275,17 +275,18 @@ by CI; these adapters are mocked in tests. The generic engine scene contract is 
 while direct native runtime/renderer bindings remain future work.
 
 
-## Open California terrain and earthquake data
+## Property, design, engineering and directory modules
 
-The geospatial roadmap now specifies a free, no-login alternative to persistent Esri elevation
-sampling: downloadable USGS 3DEP DEMs (public domain) with local terrain measurement, plus
-separate USGS ComCat, USGS/CGS fault, California earthquake-hazard-zone and ShakeMap overlays.
-The proposed tools include elevation profiles, slope/aspect, terrain distance and bearing,
-local line-of-sight/viewshed, fault proximity, earthquake epicenter distance and hazard-zone
-intersection. This is a provider specification only; the `pxl2000 geo` commands and local
-raster/seismic adapters are not implemented yet.
+The industry registry covers commercial real-estate listings, property/3D model asset references,
+fashion collections, architecture blueprint registers, multi-discipline engineering projects,
+Yellow Pages-style public business listings, and a privacy-limited White Pages-style professional
+directory. These are validated data contracts and module boundaries; no live listing provider,
+CAD/BIM engine, fashion simulation, or people-search provider is connected.
 
-See [Open California Terrain and Earthquake Data](docs/OPEN_CALIFORNIA_TERRAIN_AND_EARTHQUAKE_DATA.md).
-This does not bypass Esri terms: Esri-returned elevation samples remain ephemeral and excluded
-from caches and exports. USGS 3DEP files are a separately licensed/public-domain source that can
-be retained locally with source metadata. CGS layers retain their own attribution/license rules.
+- `pxl2000 industry modules` — list modules and current implementation state.
+- `pxl2000 industry policy` — show provider licensing and privacy rules.
+
+See [Property, Design, Directory and Engineering Modules](docs/PROPERTY_DESIGN_DIRECTORY_MODULES.md).
+Professional directory records are limited to public work identity/contact channels. Residential
+addresses, personal phone numbers, family links, sensitive traits and private-person lookup are
+out of scope. Use licensed APIs, authorized feeds or operator-owned datasets only.
