@@ -1,0 +1,82 @@
+import json
+import pytest
+import httpx
+from pxl2000.arcgis.features import ArcGISFeatureLayer, _geojson_geometry
+from pxl2000.arcgis.elevation import fetch_elevations
+from pxl2000.arcgis.viewshed import submit_viewshed
+from pxl2000.arcgis.coordinates import LocalFrame
+from pxl2000.arcgis.scene import build_scene, camera_scout_input
+
+class FakeFeatureClient:
+    def __init__(self): self.calls=[]
+    def get_json(self,url,params=None):
+        self.calls.append((url,params))
+        if not params:
+            return {"name":"Buildings","objectIdField":"OBJECTID",
+                "advancedQueryCapabilities":{"supportsPagination":True},
+                "maxRecordCount":2,"geometryType":"esriGeometryPolygon",
+                "extent":{"spatialReference":{"wkid":3857}}}
+        offset=params.get("resultOffset",0)
+        if offset==0:
+            return {"features":[{"geometry":{"rings":[[[0,0],[0.001,0],[0.001,0.001],[0,0]]]},
+                "attributes":{"OBJECTID":1,"name":"Tower"}}],"exceededTransferLimit":False}
+        return {"features":[],"exceededTransferLimit":False}
+
+def test_feature_layer_paginates_and_preserves_provenance():
+    client=FakeFeatureClient()
+    result=ArcGISFeatureLayer(client).query_all(
+        "https://example.org/arcgis/rest/services/Buildings/FeatureServer/0",max_features=20)
+    assert result["type"]=="FeatureCollection"
+    assert result["features"][0]["properties"]["name"]=="Tower"
+    assert result["pxl2000_source"]["output_wkid"]==4326
+    assert len(client.calls)==2
+
+def test_esri_geometry_normalizes_point_line_polygon():
+    assert _geojson_geometry({"x":1,"y":2,"z":3},"point")["coordinates"]==[1,2,3]
+    assert _geojson_geometry({"paths":[[[0,0],[1,1]]]},"polyline")["type"]=="LineString"
+    assert _geojson_geometry({"rings":[[[0,0],[1,0],[1,1],[0,0]]]},"polygon")["type"]=="Polygon"
+
+def test_elevation_client_uses_bearer_header_and_ephemeral_policy():
+    seen={}
+    def handler(request):
+        seen["auth"]=request.headers.get("authorization")
+        seen["body"]=json.loads(request.content)
+        return httpx.Response(200,json={"elevationInfo":{"relativeTo":"meanSeaLevel"},
+            "result":{"points":[{"x":-89.4,"y":35.1,"z":82.0,"spatialReference":{"wkid":4326,"vcsWkid":105700}}]}})
+    result=fetch_elevations([(-89.4,35.1)],"demo-token",transport=httpx.MockTransport(handler))
+    assert seen["auth"]=="Bearer demo-token"
+    assert "token" not in seen["body"]
+    assert result["points"][0]["z"]==82.0
+    assert result["persistence"]=="ephemeral_only"
+    with pytest.raises(ValueError): fetch_elevations([(0,0)]*101,"token")
+
+def test_viewshed_submits_bounded_feature_set():
+    class Fake:
+        def post_json(self,url,data):
+            assert url.endswith("/Viewshed/submitJob")
+            payload=json.loads(data["InputPoints"])
+            assert len(payload["features"])==1
+            assert data["DEMResolution"]=="FINEST"
+            return {"jobId":"job-123","jobStatus":"esriJobSubmitted"}
+    result=submit_viewshed([(-89.4,35.1)],"token",client=Fake())
+    assert result["job_id"]=="job-123"
+    assert result["credit_usage_possible"] is True
+
+def test_scene_export_converts_enu_to_documented_y_up_engine_frame():
+    buildings={"type":"FeatureCollection","features":[{"type":"Feature",
+        "geometry":{"type":"Polygon","coordinates":[[[-89.4,35.1,5],[-89.3999,35.1,5],
+            [-89.3999,35.1001,5],[-89.4,35.1,5]]]},
+        "properties":{"name":"Studio","height_m":20}}]}
+    roads={"type":"FeatureCollection","features":[{"type":"Feature",
+        "geometry":{"type":"LineString","coordinates":[[-89.4,35.1],[-89.3999,35.1001]]},
+        "properties":{"name":"Access road"}}]}
+    scene=build_scene(buildings,roads,LocalFrame(-89.4,35.1,0),vertical_datum="MSL")
+    assert scene["engine_contract"]["enu_to_engine"]=="(east, up, -north)"
+    point=scene["layers"][0]["data"]["features"][0]["geometry"]["coordinates"][0][0]
+    engine=scene["engine_layers"][0]["data"]["features"][0]["geometry"]["coordinates"][0][0]
+    assert engine[0]==pytest.approx(point[0])
+    assert engine[1]==pytest.approx(point[2])
+    assert engine[2]==pytest.approx(-point[1])
+    scout=camera_scout_input(scene)
+    assert scout["subjects"][0]["name"]=="Studio"
+    assert scout["coordinate_system"]=="right_handed_y_up_meters"
