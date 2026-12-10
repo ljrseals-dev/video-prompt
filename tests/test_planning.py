@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from pxl2000.planning.planner import (FallbackPlanner, LlamaCppPlanner, OllamaPlanner,
-                                      RuleBasedPlanner)
+                                      RuleBasedPlanner, infer_duration_s)
 from pxl2000.planning.schema import PlanRequest, extract_json, sanitize
 
 
