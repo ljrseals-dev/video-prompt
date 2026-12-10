@@ -218,7 +218,16 @@ def create_app(studio: Studio, purge_interval_s: float = PURGE_INTERVAL_S) -> Fa
         return {k: v.model_dump(include={"look", "width", "height", "fps", "light_level",
                                          "record_cassette"}) for k, v in PRESETS.items()}
 
-    lexicon = DualLexicon.from_env()\n\n    @app.get("/v1/lexicon/{word}", dependencies=[Depends(auth)])\n    def lookup_lexicon(word: str):\n        try:\n            return lexicon.lookup(word)\n        except ValueError as exc:\n            raise HTTPException(422, str(exc)) from exc\n\n    @app.post("/v1/videos", status_code=202, dependencies=[Depends(auth)])
+    lexicon = DualLexicon.from_env()
+
+    @app.get("/v1/lexicon/{word}", dependencies=[Depends(auth)])
+    def lookup_lexicon(word: str):
+        try:
+            return lexicon.lookup(word)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/v1/videos", status_code=202, dependencies=[Depends(auth)])
     def create_video(req: VideoRequest):
         if stop.is_set():
             raise HTTPException(503, "server is shutting down")
