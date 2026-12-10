@@ -128,7 +128,10 @@ class RuleBasedPlanner(Planner):
         raw = {
             "title": req.prompt[:60], "preset": preset, "aspect": aspect,
             "negative_prompt": DEFAULT_NEGATIVE,
-            "shots": [{"prompt": req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)],\n                       "duration_s": each, "light_level": light,\n                       "note": "rule-based continuity beat" if i else "rule-based opening shot"}\n                      for i in range(n)],
+            "shots": [{"prompt": req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)],
+                       "duration_s": each, "light_level": light,
+                       "note": "rule-based continuity beat" if i else "rule-based opening shot"}
+                      for i in range(n)],
         }
         return sanitize(raw, req)
 
