@@ -38,5 +38,5 @@ def fetch_elevations(points, token: str, *, relative_to: str = "meanSeaLevel",
     values = data.get("result", {}).get("points")
     if not isinstance(values, list) or len(values) != len(pts):
         raise ElevationServiceError("elevation response did not match requested point count")
-    return {"relative_to": relative_to, "spatial_reference": data.get("result", {}).get("spatialReference"),
+    return {"relative_to": relative_to, "spatial_reference": (values[0].get("spatialReference") if values else None),
             "points": values, "persistence": "ephemeral_only"}
