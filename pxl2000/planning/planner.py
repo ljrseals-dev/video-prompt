@@ -97,7 +97,6 @@ class RuleBasedPlanner(Planner):
         n = min(req.max_shots, max(1, math.ceil(total / req.max_shot_s)))
         each = total / n
         beats = [
-            "",
             "Continue the same moment from a medium camera distance; preserve all established visual details.",
             "Move to a close view of the same subject and ongoing action; preserve continuity.",
             "Finish with a wider view that resolves the same action and maintains the established setting.",
@@ -105,7 +104,7 @@ class RuleBasedPlanner(Planner):
         raw = {
             "title": req.prompt[:60], "preset": preset, "aspect": aspect,
             "negative_prompt": DEFAULT_NEGATIVE,
-            "shots": [{"prompt": req.prompt + (beats[i % len(beats)] if i else ""),\n                       "duration_s": each, "light_level": light,\n                       "note": "rule-based continuity beat" if i else "rule-based opening shot"}\n                      for i in range(n)],
+            "shots": [{"prompt": req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)],\n                       "duration_s": each, "light_level": light,\n                       "note": "rule-based continuity beat" if i else "rule-based opening shot"}\n                      for i in range(n)],
         }
         return sanitize(raw, req)
 
