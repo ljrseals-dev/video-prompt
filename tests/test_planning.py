@@ -138,3 +138,22 @@ def test_ollama_refuses_non_loopback_in_offline_mode():
     OllamaPlanner("m", host="http://localhost:11434")
     OllamaPlanner("m", host="http://[::1]:11434")
     OllamaPlanner("m", host="http://10.1.2.3:11434", allow_remote=True)
+
+
+def test_explicit_long_duration_expands_plan_to_model_sized_shots():
+    plan = sanitize(GOOD, req(duration_s=30, max_shot_s=5, max_total_s=120, max_shots=24))
+    assert len(plan.shots) == 6
+    assert plan.total_duration_s == pytest.approx(30)
+    assert all(s.duration_s == pytest.approx(5) for s in plan.shots)
+    assert "Continue the same action" in plan.shots[-1].prompt
+
+
+def test_rule_planner_supports_two_minute_clip_as_continuous_shots():
+    plan = RuleBasedPlanner().plan(req(
+        prompt="a red fox exploring a snowy forest",
+        duration_s=120, max_shot_s=5, max_total_s=120, max_shots=24,
+    ))
+    assert len(plan.shots) == 24
+    assert plan.total_duration_s == pytest.approx(120)
+    assert plan.shots[0].prompt == "a red fox exploring a snowy forest"
+    assert any("medium camera distance" in s.prompt for s in plan.shots[1:])
