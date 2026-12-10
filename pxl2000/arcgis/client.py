@@ -31,12 +31,11 @@ class ArcGISRestClient:
     def get_json(self, url: str, params: dict | None = None) -> dict:
         endpoint = validate_service_url(url)
         query = {"f": "json", **(params or {})}
-        if self._token:
-            query["token"] = self._token
+        headers = {"Authorization": f"Bearer {self._token}"} if self._token else {}
         try:
             with httpx.Client(timeout=self._timeout, transport=self._transport,
                               follow_redirects=False) as client:
-                response = client.get(endpoint, params=query)
+                response = client.get(endpoint, params=query, headers=headers)
                 response.raise_for_status()
                 payload = response.json()
         except (httpx.HTTPError, ValueError) as exc:
