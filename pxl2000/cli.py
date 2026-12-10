@@ -243,9 +243,9 @@ def _optics_args(a):
 def cmd_arcgis(a) -> int:
     from .arcgis.auth import access_token, portal_url
     if a.action == "status":
-        print(f"portal: {portal_url() or '(not configured)'}")
-        print(f"explicit token: {'configured' if access_token() else 'not configured'}")
-        print("mode: read-only REST foundation; no interactive OAuth flow")
+        print(f"portal: {portal_url() or 'https://www.arcgis.com (default)'}")
+        print(f"access token: {'available' if access_token() else 'not configured'}")
+        print("OAuth: Authorization Code with PKCE available via arcgis login")
         return 0
     if a.action == "sources":
         from .arcgis.catalog import list_sources
