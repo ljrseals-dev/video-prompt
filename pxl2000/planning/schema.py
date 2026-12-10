@@ -30,6 +30,7 @@ class ShotPlan(BaseModel):
     negative_prompt: str = DEFAULT_NEGATIVE
     seed: Optional[int] = Field(None, ge=0, lt=2**31)
     shots: List[Shot] = Field(min_length=1, max_length=24)
+    lexicon_context: Optional[str] = Field(None, max_length=12000)
 
     @property
     def total_duration_s(self) -> float:
@@ -46,7 +47,8 @@ class PlanRequest(BaseModel):
     # limits (set by the studio from config / backend)
     max_shot_s: float = 5.0
     max_total_s: float = 30.0
-    max_shots: int = 8
+    max_shots: int = 24
+    lexicon_context: Optional[str] = Field(None, max_length=12000)
 
 
 def _num(v: Any, default: float) -> float:
@@ -99,14 +101,33 @@ def sanitize(raw: Any, req: PlanRequest) -> ShotPlan:
     if not shots:
         raise ValueError("plan has no usable shots")
 
-    # honour an explicit duration, else cap the total
-    target = req.duration_s if req.duration_s else sum(s.duration_s for s in shots)
-    target = min(target, req.max_total_s)
-    total = sum(s.duration_s for s in shots)
-    if total > 0 and abs(total - target) > 0.25:
-        k = target / total
-        for s in shots:
-            s.duration_s = min(max(s.duration_s * k, 0.5), req.max_shot_s)
+    # Honour explicit duration by making the plan contain enough model-sized shots.
+    capacity = min(req.max_total_s, req.max_shots * req.max_shot_s)
+    target = min(req.duration_s if req.duration_s else sum(s.duration_s for s in shots),
+                 capacity)
+    target = max(0.5, target)
+    if req.duration_s is not None:
+        needed = max(
+            math.ceil(target / req.max_shot_s),
+            min(len(shots), max(1, math.floor(target / 2.0))),
+        )
+        needed = min(req.max_shots, max(1, needed))
+        originals = list(shots)
+        shots = shots[:needed]
+        while len(shots) < needed:
+            base = originals[(len(shots) - len(originals)) % len(originals)]
+            shots.append(Shot(
+                prompt=(base.prompt + " Continue the same action and visual continuity in the next shot.")[:2000],
+                duration_s=target / needed, light_level=base.light_level,
+                aperture_f=base.aperture_f, note="continued shot for requested duration"))
+        for shot in shots:
+            shot.duration_s = target / needed
+    else:
+        total = sum(s.duration_s for s in shots)
+        if total > target and total > 0:
+            scale = target / total
+            for shot in shots:
+                shot.duration_s = min(max(shot.duration_s * scale, 0.5), req.max_shot_s)
 
     preset = req.preset or raw.get("preset")
     if preset not in PRESETS:
@@ -121,4 +142,5 @@ def sanitize(raw: Any, req: PlanRequest) -> ShotPlan:
     return ShotPlan(
         title=str(raw.get("title") or req.prompt[:60])[:120],
         preset=preset, aspect=aspect, negative_prompt=neg, seed=req.seed, shots=shots,
+        lexicon_context=req.lexicon_context,
     )

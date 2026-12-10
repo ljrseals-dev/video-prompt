@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "purpose": "Offline declarative prompt profiles for game-engine and game-cinema directing. These profiles do not load or execute upstream engines.",
+  "coordinate_contract": {
+    "handedness": "right-handed",
+    "up_axis": "Y",
+    "projection_depth": [
+      0,
+      1
+    ],
+    "matrix_layout": "column-major",
+    "conversion_required_before_engine_link": true
+  },
+  "modules": [
+    {
+      "id": "game_engine_docs",
+      "label": "Game Engine Documentation",
+      "source": "https://github.com/ljrseals-dev/game-engine-docs",
+      "role": "engine vocabulary and architecture constraints",
+      "mode": "documentation_profile",
+      "directing": {
+        "prefer_explicit_scene_entities": true,
+        "preserve_world_space_continuity": true,
+        "camera_motion_requires_declared_capability": true
+      },
+      "capability_boundary": "Headless C++20 engine foundation; Null RHI only; no visible GPU rendering."
+    },
+    {
+      "id": "modern_cinema",
+      "label": "Modern Cinema",
+      "source": "https://github.com/ljrseals-dev/engine-cinema",
+      "mode": "prompt_treatment_profile",
+      "pipeline_order": [
+        "multiplane_parallax_and_atmosphere",
+        "gbuffer_from_alpha_edges",
+        "normal_mapped_deferred_lighting",
+        "volumetric_fog",
+        "anamorphic_bloom",
+        "depth_of_field",
+        "system_g_warp",
+        "film_grain"
+      ],
+      "directing": {
+        "visual_depth": "layered parallax with clear foreground, midground, and background separation",
+        "lighting": "directional, volumetric, and motivated by scene geography",
+        "lens": "controlled depth of field with deliberate focus transitions",
+        "finish": "restrained anamorphic bloom and film grain"
+      },
+      "capability_boundary": "Nine-stage single-threaded CPU reference pipeline; not a GPU renderer. The profile describes intent only."
+    },
+    {
+      "id": "fight_game",
+      "label": "Fight-Game",
+      "source": "https://github.com/ljrseals-dev/Fight-Game",
+      "mode": "gameplay_prompt_profile",
+      "combat_beat_order": [
+        "fighter_establishing",
+        "stance_and_guard",
+        "range_and_footwork",
+        "initiative",
+        "exchange",
+        "impact_or_evasion",
+        "recovery",
+        "aftermath"
+      ],
+      "directing": {
+        "coverage": [
+          "wide_geography_master",
+          "two_shot_exchange",
+          "footwork_insert",
+          "impact_detail",
+          "reaction_closeup"
+        ],
+        "continuity": [
+          "fighter_identity",
+          "wardrobe",
+          "guard_side",
+          "arena_orientation",
+          "screen_direction",
+          "injury_state"
+        ],
+        "motion": "physically readable, grounded, and temporally continuous"
+      },
+      "capability_boundary": "Prompt-level fight choreography only; no hitbox, damage, animation, physics, or gameplay simulation."
+    },
+    {
+      "id": "city_of_the_eye",
+      "label": "The City of the Eye",
+      "source": "https://github.com/ljrseals-dev/The-City-of-the-Eye",
+      "mode": "world_prompt_profile",
+      "world_structure": {
+        "parallax_layers": 7,
+        "world_modules": 6,
+        "genre": "mythic-tech action-adventure / optical-algebraic narrative exploration"
+      },
+      "tone": {
+        "required": [
+          "cold",
+          "clinical",
+          "oddly vibrant"
+        ],
+        "avoid": [
+          "sentimental warmth",
+          "pure nostalgia",
+          "heroic triumph without cost"
+        ]
+      },
+      "directing": {
+        "visual_language": "hierarchical living-city geometry, optical-algebraic motifs, layered depth",
+        "warmth_is_localized": "Solomon's Porch and the living biblical codex",
+        "continuity": [
+          "world_layer",
+          "module_identity",
+          "spatial_orientation",
+          "lighting_logic",
+          "narrative_state"
+        ]
+      },
+      "capability_boundary": "World and narrative prompt profile only; does not implement the game's C++ systems or generate canonical narrative facts."
+    }
+  ]
+}

@@ -161,3 +161,10 @@ def test_presets_endpoint(tmp_path):
     c, _ = make_client(tmp_path)
     p = c.get("/v1/presets").json()
     assert p["pxl2000"]["look"] == "heritage" and p["broadcast"]["width"] == 1920
+
+
+def test_prompt_inferred_long_duration_obeys_server_budget(tmp_path):
+    c, _ = make_client(tmp_path)
+    response = c.post("/v1/videos", json={"prompt": "make a long video of a red fox"})
+    assert response.status_code == 422
+    assert "90s exceeds" in response.text

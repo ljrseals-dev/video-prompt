@@ -21,8 +21,9 @@ from .config import StudioConfig
 from .generation.base import GenRequest, VideoBackend
 from .generation.file_backend import VideoFileBackend
 from .planning.planner import (FallbackPlanner, LlamaCppPlanner, OllamaPlanner, Planner,
-                               RuleBasedPlanner)
+                               RuleBasedPlanner, infer_duration_s)
 from .planning.schema import PlanRequest, ShotPlan
+from .planning.lexicon import DualLexicon
 from .video.camera import VideoCamera
 from .video.recorder import Cancelled, Recorder, RecordingResult
 from .video.settings import CameraSettings, get_preset
@@ -78,6 +79,7 @@ class Studio:
         self.backend = backend
         self.planner = planner or RuleBasedPlanner()
         self.cfg = cfg or StudioConfig()
+        self.lexicon = DualLexicon.from_env()
         self._gpu = threading.Lock()   # one generation at a time per process
 
     @classmethod
@@ -89,9 +91,11 @@ class Studio:
              preset: Optional[str] = None, aspect: Optional[str] = None,
              seed: Optional[int] = None) -> ShotPlan:
         req = PlanRequest(
-            prompt=prompt, duration_s=duration_s, preset=preset or None, aspect=aspect,
+            prompt=prompt, duration_s=(duration_s if duration_s is not None else infer_duration_s(prompt)),
+            preset=preset or None, aspect=aspect,
             seed=seed, max_shot_s=self.backend.max_shot_s, max_total_s=self.cfg.max_seconds,
-            max_shots=self.cfg.max_shots)
+            max_shots=self.cfg.max_shots,
+            lexicon_context=self.lexicon.context_for_prompt(prompt))
         try:
             return self.planner.plan(req)
         finally:

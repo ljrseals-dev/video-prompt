@@ -1,0 +1,9 @@
+# Optional Google integrations. Install only the services you use.
+# Install PyTorch separately for the host's CPU/CUDA/ROCm platform.
+google-genai>=1.0
+google-cloud-aiplatform>=1.114.0
+google-api-python-client>=2.0
+google-auth>=2.0
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2
+google-cloud-storage>=2.0

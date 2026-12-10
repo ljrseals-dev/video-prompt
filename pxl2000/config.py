@@ -40,8 +40,8 @@ class StudioConfig:
     ollama_host: str = "http://127.0.0.1:11434"
     allow_remote_llm: bool = False
     # --- service ---
-    max_seconds: float = 30.0
-    max_shots: int = 8
+    max_seconds: float = 120.0
+    max_shots: int = 24
     default_preset: str = "broadcast"
     api_key: Optional[str] = None
     keep_hours: float = 72.0          # finished jobs older than this are deleted
@@ -68,8 +68,8 @@ class StudioConfig:
             llm_ctx=int(e("STUDIO_LLM_CTX", "4096")),
             ollama_host=e("STUDIO_OLLAMA_HOST", "http://127.0.0.1:11434"),
             allow_remote_llm=_bool("STUDIO_ALLOW_REMOTE_LLM", False),
-            max_seconds=float(e("STUDIO_MAX_SECONDS", "30")),
-            max_shots=int(e("STUDIO_MAX_SHOTS", "8")),
+            max_seconds=float(e("STUDIO_MAX_SECONDS", "120")),
+            max_shots=int(e("STUDIO_MAX_SHOTS", "24")),
             default_preset=e("STUDIO_DEFAULT_PRESET", "broadcast"),
             api_key=_opt("STUDIO_API_KEY"),
             keep_hours=float(e("STUDIO_KEEP_HOURS", "72")),

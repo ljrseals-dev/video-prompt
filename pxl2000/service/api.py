@@ -36,15 +36,27 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from ..planning.schema import Aspect, ShotPlan
+from ..planning.lexicon import DualLexicon
+from ..planning.planner import infer_duration_s
 from ..studio import Studio
 from ..video.recorder import Cancelled
 from ..video.settings import PRESETS
+from ..camera_math import scout_scene
+from ..director_assistant import answer as director_answer
 from .jobs import ACTIVE, TERMINAL, JobStore
 
 log = logging.getLogger(__name__)
 
 FILE_KINDS = {"master": "video/mp4", "cassette": "video/mp4", "sidecar": "application/json"}
 PURGE_INTERVAL_S = 3600.0
+
+
+class CameraScoutRequest(BaseModel):
+    scene: dict = Field(..., description="Explicit scene coordinates and optional camera candidates")
+
+
+class DirectorQuestion(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
 
 
 class VideoRequest(BaseModel):
@@ -217,13 +229,37 @@ def create_app(studio: Studio, purge_interval_s: float = PURGE_INTERVAL_S) -> Fa
         return {k: v.model_dump(include={"look", "width", "height", "fps", "light_level",
                                          "record_cassette"}) for k, v in PRESETS.items()}
 
+    @app.post("/v1/camera/scout", dependencies=[Depends(auth)])
+    def camera_scout(req: CameraScoutRequest):
+        try:
+            return scout_scene(req.scene)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise HTTPException(422, f"invalid scene input: {exc}") from exc
+
+    @app.post("/v1/director/ask", dependencies=[Depends(auth)])
+    def director_ask(req: DirectorQuestion):
+        try:
+            return director_answer(req.question)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    lexicon = DualLexicon.from_env()
+
+    @app.get("/v1/lexicon/{word}", dependencies=[Depends(auth)])
+    def lookup_lexicon(word: str):
+        try:
+            return lexicon.lookup(word)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+
     @app.post("/v1/videos", status_code=202, dependencies=[Depends(auth)])
     def create_video(req: VideoRequest):
         if stop.is_set():
             raise HTTPException(503, "server is shutting down")
         if req.preset is not None and req.preset not in PRESETS:
             raise HTTPException(422, f"unknown preset {req.preset!r}; choose from {sorted(PRESETS)}")
-        total = req.plan.total_duration_s if req.plan else req.duration_s
+        total = (req.plan.total_duration_s if req.plan else
+                 req.duration_s if req.duration_s is not None else infer_duration_s(req.prompt))
         if total is not None and total > cfg.max_seconds:
             raise HTTPException(422, f"duration {total:g}s exceeds the limit of {cfg.max_seconds:g}s")
         if req.plan:

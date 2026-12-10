@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from pxl2000.planning.planner import (FallbackPlanner, LlamaCppPlanner, OllamaPlanner,
-                                      RuleBasedPlanner)
+                                      RuleBasedPlanner, infer_duration_s)
 from pxl2000.planning.schema import PlanRequest, extract_json, sanitize
 
 
@@ -138,3 +138,61 @@ def test_ollama_refuses_non_loopback_in_offline_mode():
     OllamaPlanner("m", host="http://localhost:11434")
     OllamaPlanner("m", host="http://[::1]:11434")
     OllamaPlanner("m", host="http://10.1.2.3:11434", allow_remote=True)
+
+
+def test_explicit_long_duration_expands_plan_to_model_sized_shots():
+    plan = sanitize(GOOD, req(duration_s=30, max_shot_s=5, max_total_s=120, max_shots=24))
+    assert len(plan.shots) == 6
+    assert plan.total_duration_s == pytest.approx(30)
+    assert all(s.duration_s == pytest.approx(5) for s in plan.shots)
+    assert "Continue the same action" in plan.shots[-1].prompt
+
+
+def test_rule_planner_supports_two_minute_clip_as_continuous_shots():
+    plan = RuleBasedPlanner().plan(req(
+        prompt="a red fox exploring a snowy forest",
+        duration_s=120, max_shot_s=5, max_total_s=120, max_shots=24,
+    ))
+    assert len(plan.shots) == 24
+    assert plan.total_duration_s == pytest.approx(120)
+    assert plan.shots[0].prompt == "a red fox exploring a snowy forest"
+    assert any("medium camera distance" in s.prompt for s in plan.shots[1:])
+
+
+def test_llm_planner_message_receives_separate_lexical_sources():
+    from pxl2000.planning.planner import _user_message
+
+    request = req(
+        prompt="A crane lifts a shipping container",
+        duration_s=12,
+        lexicon_context=(
+            "WORD: crane [OPEN_ENGLISH_WORDNET_2025]\\n"
+            "  crane.n.01: a wading bird\\n"
+            "  crane.n.02: a lifting machine\\n"
+            "  WEBSTER_1913 historical cross-reference (separate source): bird"
+        ),
+    )
+    message = _user_message(request)
+    assert "crane.n.01" in message and "crane.n.02" in message
+    assert "WEBSTER_1913" in message and "OPEN_ENGLISH_WORDNET_2025" in message
+
+
+@pytest.mark.parametrize(("prompt", "expected"), [
+    ("make a short video of a fox", 8.0),
+    ("make a medium clip of a fox", 30.0),
+    ("make a long film of a fox", 90.0),
+    ("a fox in a 12 second clip", 12.0),
+    ("a fox in a 2-minute film", 120.0),
+])
+def test_infer_clip_duration_from_prompt(prompt, expected):
+    assert infer_duration_s(prompt) == pytest.approx(expected)
+
+
+def test_explicit_duration_argument_overrides_prompt_duration():
+    from pxl2000.config import StudioConfig
+    from pxl2000.generation.procedural import ProceduralBackend
+    from pxl2000.studio import Studio
+
+    studio = Studio(ProceduralBackend(), cfg=StudioConfig())
+    plan = studio.plan("make a long video of a fox", duration_s=4)
+    assert plan.total_duration_s == pytest.approx(4)

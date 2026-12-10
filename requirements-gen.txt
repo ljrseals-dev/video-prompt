@@ -1,9 +1,14 @@
-# offline video generation (install a CUDA build of torch for your driver first)
+# Diffusers generation runtime. Install a PyTorch wheel matching your OS/CUDA first.
+# For offline deployment, download wheels on a connected staging machine.
 -r requirements.txt
 torch
 diffusers
 transformers
 accelerate
+safetensors
+huggingface-hub
 sentencepiece
 ftfy
+imageio
 imageio-ffmpeg
+peft

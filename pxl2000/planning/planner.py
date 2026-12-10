@@ -16,6 +16,7 @@ import ipaddress
 import json
 import logging
 import math
+import re
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Optional
@@ -24,6 +25,7 @@ from urllib.parse import urlparse
 import httpx
 
 from .schema import DEFAULT_NEGATIVE, PlanRequest, ShotPlan, sanitize
+from ..cinematography import direct_documentary_action, direct_sports_action
 
 log = logging.getLogger(__name__)
 
@@ -35,7 +37,7 @@ PLAN_JSON_SCHEMA = {
         "aspect": {"type": "string", "enum": ["16:9", "4:3", "9:16", "1:1"]},
         "negative_prompt": {"type": "string"},
         "shots": {
-            "type": "array", "minItems": 1, "maxItems": 8,
+            "type": "array", "minItems": 1, "maxItems": 24,
             "items": {
                 "type": "object",
                 "properties": {
@@ -60,13 +62,16 @@ Rules:
 - Each shot "prompt" is ONE paragraph describing what the camera sees: subject, setting, action, \
 lighting, camera framing/movement. Concrete and visual. No on-screen text, no dialogue.
 - Keep shots consistent with each other (same subject descriptions) so they cut together.
-- "duration_s": 2-5 seconds per shot. Use several shots only when the idea needs them.
+- "duration_s": no longer than the supplied per-shot maximum. Use enough sequential shots to cover the requested total duration.\n- For longer videos, vary shot size and camera movement while keeping subject, setting, wardrobe, props, and time-of-day consistent. Do not restart the story in each shot.
 - "light_level": 1.0 = bright studio/daylight, 0.3 = indoor evening, 0.05 = night / candle-lit. \
 Lower values give a grainier, noisier camera image - use them only when the scene is dark.
 - "aperture_f": 2.8 (default) to 8. Wider = brighter corners.
 - "preset": "pxl2000" ONLY if the user asks for a retro / Pixelvision / toy-camera / 1980s look. \
 Otherwise "broadcast".
-- "aspect": 16:9 unless the user implies vertical (9:16) or square (1:1)."""
+- "aspect": 16:9 unless the user implies vertical (9:16) or square (1:1).
+- For sports, preserve player identity, uniforms, equipment, playing-area geometry, ball or puck visibility, plausible biomechanics, and screen direction.
+- Use sport-appropriate broadcast coverage: wide tactical master, sideline tracking, telephoto action detail, and stable finish. Avoid impossible camera paths and contradictory movement.
+- Sports action must remain readable and non-graphic; do not invent scores, teams, or real match events."""
 
 
 class Planner(ABC):
@@ -75,6 +80,30 @@ class Planner(ABC):
 
     def close(self) -> None:
         """Release any model memory (the LLM must not sit on VRAM the video model needs)."""
+
+
+def infer_duration_s(prompt: str) -> Optional[float]:
+    """Infer a clip length only when the prompt explicitly asks for one.
+
+    Explicit numeric lengths win; qualitative short/medium/long labels provide
+    sensible defaults. Callers can always override this with duration_s.
+    """
+    seconds = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\b", prompt, re.I)
+    if seconds:
+        return float(seconds.group(1))
+    minutes = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\b", prompt, re.I)
+    if minutes:
+        return float(minutes.group(1)) * 60.0
+    hyphen_minutes = re.search(r"\b(\d+(?:\.\d+)?)-minute\b", prompt, re.I)
+    if hyphen_minutes:
+        return float(hyphen_minutes.group(1)) * 60.0
+    if re.search(r"\bshort\s+(?:clip|video|film)\b", prompt, re.I):
+        return 8.0
+    if re.search(r"\bmedium\s+(?:clip|video|film)\b", prompt, re.I):
+        return 30.0
+    if re.search(r"\blong\s+(?:clip|video|film)\b", prompt, re.I):
+        return 90.0
+    return None
 
 
 # ---------------------------------------------------------------------------- rules
@@ -92,14 +121,22 @@ class RuleBasedPlanner(Planner):
         preset = req.preset or ("pxl2000" if any(k in text for k in _RETRO) else "broadcast")
         aspect = req.aspect or ("9:16" if any(k in text for k in _VERT)
                                 else "1:1" if any(k in text for k in _SQUARE) else "16:9")
-        total = min(req.duration_s or min(5.0, req.max_shot_s), req.max_total_s)
+        capacity = min(req.max_total_s, req.max_shots * req.max_shot_s)
+        total = min(req.duration_s or min(5.0, req.max_shot_s), capacity)
         n = min(req.max_shots, max(1, math.ceil(total / req.max_shot_s)))
         each = total / n
+        beats = [
+            "Continue the same moment from a medium camera distance; preserve all established visual details.",
+            "Move to a close view of the same subject and ongoing action; preserve continuity.",
+            "Finish with a wider view that resolves the same action and maintains the established setting.",
+        ]
         raw = {
             "title": req.prompt[:60], "preset": preset, "aspect": aspect,
             "negative_prompt": DEFAULT_NEGATIVE,
-            "shots": [{"prompt": req.prompt, "duration_s": each, "light_level": light,
-                       "note": "rule-based plan (same prompt for each shot)"} for _ in range(n)],
+            "shots": [{"prompt": direct_documentary_action(direct_sports_action(req.prompt if i == 0 else req.prompt + ". " + beats[(i - 1) % len(beats)], i), i),
+                       "duration_s": each, "light_level": light,
+                       "note": "rule-based continuity beat" if i else "rule-based opening shot"}
+                      for i in range(n)],
         }
         return sanitize(raw, req)
 
@@ -110,6 +147,8 @@ def _user_message(req: PlanRequest) -> str:
     if req.duration_s:
         bits.append(f"Target total length: {req.duration_s:g} seconds.")
     bits.append(f"Maximum {req.max_shot_s:g} seconds per shot, at most {req.max_shots} shots.")
+    if req.lexicon_context:
+        bits.append("LEXICAL DISAMBIGUATION REFERENCES (choose the sense that best fits the idea; these are separate source records, not interchangeable definitions):\n" + req.lexicon_context)
     if req.preset:
         bits.append(f'Use preset "{req.preset}".')
     if req.aspect:
@@ -148,7 +187,7 @@ class LlamaCppPlanner(Planner):
                 messages=[{"role": "system", "content": SYSTEM_PROMPT},
                           {"role": "user", "content": _user_message(req)}],
                 response_format={"type": "json_object", "schema": PLAN_JSON_SCHEMA},
-                temperature=0.4, max_tokens=1200,
+                temperature=0.4, max_tokens=4000,
             )
             return sanitize(out["choices"][0]["message"]["content"], req)
         finally:
