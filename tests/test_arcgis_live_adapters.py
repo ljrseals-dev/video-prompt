@@ -153,3 +153,16 @@ def test_oauth_rejects_non_https_portal(monkeypatch):
     monkeypatch.setenv("PXL_ARCGIS_PORTAL_URL","http://example.org/portal")
     with pytest.raises(ArcGISOAuthError):
         _portal()
+
+def test_viewshed_rejects_bad_job_ids_and_resolution_distance():
+    from pxl2000.arcgis.viewshed import viewshed_status
+    with pytest.raises(ValueError):
+        viewshed_status({"job_id":"../secret","service_url":"https://example.org/GPServer/Viewshed"})
+    with pytest.raises(ValueError):
+        submit_viewshed([(-89.4,35.1)],"token",maximum_distance_m=20000,dem_resolution="10m")
+
+def test_elevation_grid_rejects_extent_beyond_service_limit():
+    from pxl2000.arcgis.elevation import fetch_local_elevation_grid
+    with pytest.raises(ValueError):
+        fetch_local_elevation_grid(LocalFrame(-89.4,35.1,0),"token",
+            width_m=50001,height_m=100,columns=2,rows=2)
