@@ -108,3 +108,14 @@ pxl2000 doctor
 For an offline host, stage all compatible wheels on a connected machine with `pip download -r requirements-gen.txt -r requirements-server.txt -d wheels/`, transfer the wheels and model files, then install with `pip install --no-index --find-links wheels -r requirements-gen.txt -r requirements-server.txt`. Install the matching PyTorch accelerator wheel separately if it is not present in the wheelhouse. No model weights are installed by pip.
 
 See [Cinematic Camera Movement Skills](docs/CINEMATIC_CAMERA_MOVEMENT_SKILLS.md) for dolly, truck, pan/tilt, crane, orbit, gimbal, handheld, aerial, rack-focus, continuity, and ready-to-use shot recipes. These are prompt skills for the video model, not a geometric camera-control engine; verify actual motion with your checkpoint.
+
+
+## Cinematic Director and sports action
+
+The deterministic planner now recognizes sports-action prompts for basketball, American football, soccer, baseball, hockey, tennis, motorsport, combat sports, gymnastics, skateboarding, and track & field. It adds sport-specific coverage beats, camera movement, broadcast lens language, and continuity constraints while preserving the user's original prompt. This is prompt direction; it does not provide live sports data, athlete tracking, geometric camera control, or guaranteed biomechanical correctness.
+
+- [Cinematic camera movement skills](docs/CINEMATIC_CAMERA_MOVEMENT_SKILLS.md)
+- [Cinematic Director architecture and delivery gates](docs/CINEMATIC_DIRECTOR_ARCHITECTURE.md)
+- Python API: `pxl2000.cinematography.detect_sport()` and `direct_sports_action()`.
+
+The architecture document also specifies the planned storyboard, continuity ledger, camera trajectory, model capability registry, timeline/audio workflow, quality gates, resource management, and reproducibility manifest. Those are staged engineering targets; do not treat the specification as implementation evidence.
