@@ -37,6 +37,7 @@ from pydantic import BaseModel, Field
 
 from ..planning.schema import Aspect, ShotPlan
 from ..planning.lexicon import DualLexicon
+from ..planning.planner import infer_duration_s
 from ..studio import Studio
 from ..video.recorder import Cancelled
 from ..video.settings import PRESETS
@@ -233,7 +234,7 @@ def create_app(studio: Studio, purge_interval_s: float = PURGE_INTERVAL_S) -> Fa
             raise HTTPException(503, "server is shutting down")
         if req.preset is not None and req.preset not in PRESETS:
             raise HTTPException(422, f"unknown preset {req.preset!r}; choose from {sorted(PRESETS)}")
-        total = req.plan.total_duration_s if req.plan else req.duration_s
+        total = (req.plan.total_duration_s if req.plan else\n                 req.duration_s if req.duration_s is not None else infer_duration_s(req.prompt))
         if total is not None and total > cfg.max_seconds:
             raise HTTPException(422, f"duration {total:g}s exceeds the limit of {cfg.max_seconds:g}s")
         if req.plan:
