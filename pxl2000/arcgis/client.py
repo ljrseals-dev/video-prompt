@@ -48,6 +48,27 @@ class ArcGISRestClient:
             raise ArcGISRequestError(f"ArcGIS service error (code {code})")
         return payload
 
+
+    def post_json(self, url: str, data: dict) -> dict:
+        endpoint = validate_service_url(url)
+        headers = {"Authorization": f"Bearer {self._token}"} if self._token else {}
+        payload = {"f": "json", **(data or {})}
+        try:
+            with httpx.Client(timeout=self._timeout, transport=self._transport,
+                              follow_redirects=False) as client:
+                response = client.post(endpoint, data=payload, headers=headers)
+                response.raise_for_status()
+                result = response.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            raise ArcGISRequestError(f"ArcGIS request failed: {type(exc).__name__}") from exc
+        if not isinstance(result, dict):
+            raise ArcGISRequestError("ArcGIS returned a non-object JSON response")
+        if "error" in result:
+            error = result["error"]
+            code = error.get("code", "unknown") if isinstance(error, dict) else "unknown"
+            raise ArcGISRequestError(f"ArcGIS service error (code {code})")
+        return result
+
     def service_info(self, service_url: str) -> dict:
         return self.get_json(service_url)
 
