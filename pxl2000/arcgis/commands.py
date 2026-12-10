@@ -17,6 +17,8 @@ def run_extended(a) -> int:
         try:
             if a.origin_lon is None or a.origin_lat is None or not a.buildings_url or not a.roads_url:
                 raise ValueError("ingest requires --buildings-url, --roads-url, --origin-lon and --origin-lat")
+            if not a.vertical_datum:
+                raise ValueError('ingest requires --vertical-datum; verify the source vertical datum')
             adapter=ArcGISFeatureLayer()
             buildings=adapter.query_all(a.buildings_url,max_features=a.max_features)
             roads=adapter.query_all(a.roads_url,max_features=a.max_features)
