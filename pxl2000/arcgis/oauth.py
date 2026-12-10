@@ -10,7 +10,11 @@ class ArcGISOAuthError(RuntimeError):
     pass
 
 def _portal() -> str:
-    return os.getenv("PXL_ARCGIS_PORTAL_URL", "https://www.arcgis.com").rstrip("/")
+    value=os.getenv("PXL_ARCGIS_PORTAL_URL", "https://www.arcgis.com").rstrip("/")
+    parsed=urlparse(value)
+    if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ArcGISOAuthError("ArcGIS portal URL must be HTTPS without embedded credentials or query parameters")
+    return value
 
 def _token_path() -> Path:
     return Path(os.getenv("PXL_ARCGIS_TOKEN_FILE", "~/.config/pxl2000/arcgis-token.json")).expanduser()
