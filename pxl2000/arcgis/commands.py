@@ -79,7 +79,7 @@ def run_extended(a) -> int:
             print(f"Viewshed submission failed: {exc}",file=sys.stderr); return 2
     if a.action in ("viewshed-status","viewshed-result"):
         from .viewshed import viewshed_status,viewshed_result
-        job={"job_id":a.job_id,"service_url":"https://elevation.arcgis.com/arcgis/rest/services/Tools/Elevation/GPServer/Viewshed"}
+        job={"job_id":a.url,"service_url":"https://elevation.arcgis.com/arcgis/rest/services/Tools/Elevation/GPServer/Viewshed"}
         try:
             result=viewshed_status(job) if a.action=="viewshed-status" else viewshed_result(job)
             print(json.dumps(result,indent=2)); return 0
