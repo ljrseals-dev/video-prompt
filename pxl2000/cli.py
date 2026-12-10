@@ -341,7 +341,6 @@ def main(argv=None) -> int:
     p = sub.add_parser("arcgis", help="inspect ArcGIS sources and geospatial configuration")
     p.add_argument("action", choices=["status", "sources", "inspect", "login", "ingest", "elevation", "viewshed-submit", "viewshed-status", "viewshed-result", "terrain-check"])
     p.add_argument("url", nargs="?", help="HTTPS ArcGIS REST service URL for inspect")
-    p.add_argument("job_id", nargs="?", help="ArcGIS viewshed job ID")
     p.add_argument("--buildings-url")
     p.add_argument("--roads-url")
     p.add_argument("--origin-lon", type=float)
