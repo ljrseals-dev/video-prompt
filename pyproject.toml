@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pxl2000"
+version = "0.2.0"
+description = "PXL-2000 → 3CCD broadcast camera as the video camera of an offline video generation system"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.24", "scipy>=1.10", "Pillow>=10.0", "opencv-python-headless>=4.8",
+                "pydantic>=2.5", "httpx>=0.25"]
+
+[project.optional-dependencies]
+server = ["fastapi>=0.110", "uvicorn>=0.27"]
+gen = ["torch", "diffusers", "transformers", "accelerate", "sentencepiece", "ftfy"]
+llm = ["llama-cpp-python"]
+dev = ["pytest", "fastapi>=0.110", "uvicorn>=0.27"]
+
+[project.scripts]
+pxl2000 = "pxl2000.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pxl2000*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

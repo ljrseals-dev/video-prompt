@@ -1,0 +1,40 @@
+# /etc/systemd/system/pxl2000-studio.service
+# Network: loopback only (IPAddressDeny/Allow). Put your reverse proxy on the same host.
+[Unit]
+Description=PXL-2000 video studio (offline)
+After=network.target
+
+[Service]
+User=studio
+Group=studio
+WorkingDirectory=/opt/pxl2000
+EnvironmentFile=/etc/pxl2000/studio.env
+ExecStart=/opt/pxl2000/venv/bin/pxl2000 serve --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+# the running job is cancelled and recorded as 'interrupted' within this time
+TimeoutStopSec=40
+
+# sandboxing
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/pxl2000
+ReadOnlyPaths=/opt/pxl2000 /srv/models
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+LockPersonality=true
+# GPU access
+DevicePolicy=closed
+DeviceAllow=/dev/nvidia0 rw
+DeviceAllow=/dev/nvidiactl rw
+DeviceAllow=/dev/nvidia-uvm rw
+DeviceAllow=/dev/nvidia-uvm-tools rw
+
+[Install]
+WantedBy=multi-user.target

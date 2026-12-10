@@ -1,0 +1,53 @@
+# PXL-2000 → Broadcast Camera → Video Generation Studio
+
+The original PXL-2000-evolved 3CCD camera model, now the **virtual video camera** at the end of
+a generation pipeline. A video model (run fully offline) hands over frames; the camera shoots
+them through lens → dichroic prism → 3CCD (shot/read/dark noise, PRNU, QE, full well) →
+auto-gain → encoder, and writes **master** + optional PXL-2000 **cassette** copies as mp4.
+
+```
+prompt ─► Planner (offline LLM or rules) ─► ShotPlan ─► VideoBackend (local diffusion model)
+                                                              │ frames
+                                  mp4 + sidecar json ◄─ Recorder ◄─ VideoCamera
+```
+
+Needs no GPU or model to try: a built-in test-pattern backend runs the whole chain.
+
+## Quick start
+
+```bash
+pip install -r requirements-server.txt      # + ffmpeg (with libx264) on PATH
+python -m pxl2000 doctor
+python -m pxl2000 render "a lighthouse at dusk" -o out --duration 3 --preset broadcast_dual
+python -m pxl2000 render "1987 pixelvision birthday party" -o out_pxl --duration 3
+python -m pxl2000 shoot some_clip.mp4 -o out --preset pxl2000      # camera as post-process
+python -m pytest                                                   # 108 tests
+```
+
+Real generation + offline LLM: see **docs/OFFLINE_MODELS.md**. System design, API and how to plug
+in your own generator: **docs/VIDEO_SYSTEM.md**.
+
+## What changed from the original package
+* Package renamed `src` → `pxl2000` (a top-level `src` collides with almost any host project).
+* Fixed for video: sensor fixed-pattern noise was seeded with `hash()` (different every run);
+  stills path normalised each frame by its own min/max (flicker); mic high-pass was a Python loop
+  and reset per chunk; "posterize" was a no-op; blur wrapped frame edges; frames lived in RAM.
+* New: `VideoCamera` (fixed physical exposure, auto-gain, white balance), temporal PXL look
+  (lag, AGC pumping, dropouts), streaming ffmpeg `Recorder`, frame-rate retiming,
+  `VideoBackend` interface (procedural / diffusers / file), planners, `Studio`, HTTP API, CLI,
+  offline guard, model manifest tooling.
+* Original classes (`FullBroadcastCamera`, `CassetteTape`, `MemoryCard`, …) still work.
+
+## Camera presets
+| preset | output | look |
+|---|---|---|
+| `broadcast` | 1920×1080 @ 24 | clean 3CCD |
+| `broadcast_720p` | 1280×720 @ 24 | clean 3CCD |
+| `broadcast_dual` | 1920×1080 @ 24 + 120×90 @ 15 tape copy | clean + heritage cassette |
+| `pxl2000` | 640×480 @ 15 (120×90 sensor, 4:3) | Pixelvision-style |
+
+Per-shot controls: `light_level` (0.005–1; low = grainier), `aperture_f` (2.8–16).
+
+## Heritage
+Original sensor 120 × 90 @ ~15 fps (US Patent 4,875,107), Sanyo LA7306M ASIC, FM-on-cassette.
+The tape look here is an aesthetic emulation, not a signal-accurate model. MIT licence.

@@ -1,0 +1,40 @@
+# The studio sits on an *internal* network: no route to the internet at all (real air gap,
+# unlike the in-process guard). Only the proxy is reachable from outside.
+services:
+  studio:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    environment:
+      STUDIO_API_KEY: ${STUDIO_API_KEY:?set STUDIO_API_KEY in .env}
+      STUDIO_VIDEO_MODEL: ${STUDIO_VIDEO_MODEL:-wan2.2-ti2v-5b}
+      STUDIO_VIDEO_PROFILE: ${STUDIO_VIDEO_PROFILE:-wan2.2-ti2v-5b}
+      STUDIO_VIDEO_OFFLOAD: ${STUDIO_VIDEO_OFFLOAD:-model}
+      STUDIO_PLANNER: ${STUDIO_PLANNER:-rules}
+      STUDIO_LLM_MODEL: ${STUDIO_LLM_MODEL:-}
+    volumes:
+      - ${MODELS_DIR:-./models}:/models:ro
+      - studio_data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    restart: unless-stopped
+    stop_grace_period: 40s          # lets the running job be recorded as interrupted
+
+  proxy:
+    image: nginx:1.27-alpine
+    ports: ["8080:8080"]
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    networks: [internal, edge]
+    depends_on: [studio]
+    restart: unless-stopped
+
+networks:
+  internal: { internal: true }
+  edge: {}
+volumes:
+  studio_data: {}
