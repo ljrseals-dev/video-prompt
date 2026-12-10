@@ -160,3 +160,25 @@ provider and does not yet control a renderer. See
 - [Camera Mathematics and Pre-Shot Scout](docs/CAMERA_MATHEMATICS_AND_PRE_SHOT_SCOUT.md) specifies the mathematical director: screen-space composition objectives, quaternion/SO(3) motion, spline paths, visibility and occlusion prediction, collision-aware trajectory optimization, temporal smoothing, and a pre-shot scene survey that returns ranked camera alternatives.
 - Engine coordinate contract: right-handed Y-up, column-major matrices, [0, 1] depth. Any future adapter must validate coordinate conversion and renderer consumption.
 - **Implementation status:** the game profiles and camera-math/scout documents are specifications only. No geometric camera solver, scene-query provider, server-side scout service, or engine renderer integration is claimed yet.
+
+## Camera heritage, digital cinema and period production
+
+PXL Director includes an offline, curated catalog spanning early Hollywood 35mm cameras,
+16mm documentary systems, 35mm/65mm film systems, modern digital cinema bodies, broadcast
+camera classes and high-speed/action systems. It also catalogs lens families, ND/diffusion/
+creative filters, rig accessories, sensor/gate reference formats and artistic camera-look
+profiles. See [Camera Heritage and Period Production](docs/CAMERA_HERITAGE_AND_PERIOD_PRODUCTION.md).
+
+Period selector examples:
+
+    pxl2000 optics cameras --medium Digital
+    pxl2000 optics period 1940
+    pxl2000 optics period 1985
+    pxl2000 optics period 2026
+    pxl2000 optics fov --camera sony_venice2 --focal 50
+    pxl2000 optics rig --camera arri_alexa35 --mount LPL --accessory matte_box --filter nd_09
+
+Historical/family entries are labeled as references rather than complete engineering sheets.
+Period lists are curated, not exhaustive. Mount compatibility is catalog-level only, and
+camera-look profiles are artistic emulations—not calibrated film/sensor equivalence. The
+catalog does not yet control a renderer or validate physical rig clearance/payload.
