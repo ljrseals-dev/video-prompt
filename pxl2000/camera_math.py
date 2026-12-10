@@ -66,8 +66,8 @@ def look_at_basis(position: Iterable[float], target: Iterable[float],
     """Right-handed camera basis: right, up, forward; Y-up world."""
     p, t, up0 = map(lambda x: np.asarray(tuple(x), dtype=float), (position, target, world_up))
     forward = _unit(t - p)
-    right = _unit(np.cross(forward, up0))
-    up = _unit(np.cross(right, forward))
+    right = _unit(np.cross(up0, forward))
+    up = _unit(np.cross(forward, right))
     return right, up, forward
 
 
