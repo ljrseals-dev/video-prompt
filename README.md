@@ -198,11 +198,15 @@ is in `pxl2000.google_consent`; this is an operator-side safety gate, not a subs
 Google OAuth consent or Google verification. No Google credentials or cloud projects are bundled.
 
 
-## ArcGIS geospatial architecture
+## ArcGIS geospatial integration
 
-PXL Director now has an offline-first ArcGIS foundation: a read-only HTTPS REST client,
-explicit environment-token configuration, a curated source catalog, WGS84/local ENU coordinate
-transforms, bilinear elevation-grid sampling and conservative terrain-only line-of-sight checks.
+PXL Director includes explicit live ArcGIS adapters for PKCE sign-in, bounded FeatureServer
+ingestion, ephemeral elevation sampling, terrain line-of-sight, asynchronous viewshed jobs,
+and local ENU scene export. Buildings and roads are normalized from authorized feature layers;
+the scene export retains GIS coordinates and emits the documented right-handed Y-up game-engine
+coordinate contract. Building footprints can also become coarse camera-scout subjects and
+obstacle proxies.
+
 See [ArcGIS Architecture](docs/ARCGIS_ARCHITECTURE.md),
 [Geospatial Camera Mathematics](docs/GEOSPATIAL_CAMERA_MATHEMATICS.md), and
 [ArcGIS Authentication and Data Governance](docs/ARCGIS_AUTH_AND_DATA_GOVERNANCE.md).
@@ -211,14 +215,37 @@ Install the optional Esri Python API only when needed:
 
     pip install -e '.[arcgis]'
 
-The core REST and offline geometry utilities use the existing HTTP client and remain usable
-without that optional SDK. Commands:
+The REST adapters use the existing HTTPX dependency; the Esri Python API extra is not required
+for these CLI workflows. Register an ArcGIS OAuth application and configure:
 
+    export PXL_ARCGIS_CLIENT_ID="your-app-id"
+    export PXL_ARCGIS_REDIRECT_URI="http://127.0.0.1:8765/callback"
+    # Optional for ArcGIS Enterprise:
+    export PXL_ARCGIS_PORTAL_URL="https://your-enterprise-portal.example.com"
+
+Then explicitly sign in:
+
+    pxl2000 arcgis login
     pxl2000 arcgis status
-    pxl2000 arcgis sources
-    pxl2000 arcgis inspect https://your-arcgis-host/arcgis/rest/services/YourService/MapServer
 
-The current foundation does not perform OAuth, download imagery, acquire elevation services,
-run building/vegetation occlusion, export engine scenes, or control a renderer. Coordinate
-transforms are local-area approximations; preserve WKIDs, vertical datums, units and licensing
-metadata. Terrain visibility returns unknown where grid coverage is incomplete.
+Feature ingestion and scene export:
+
+    pxl2000 arcgis ingest --buildings-url "https://host/arcgis/rest/services/Buildings/FeatureServer/0" --roads-url "https://host/arcgis/rest/services/Roads/FeatureServer/0" --origin-lon -89.4 --origin-lat 35.1 --origin-alt 0 --vertical-datum "verified source datum" --out production-scene.json --scout-out camera-scout.json
+
+Elevation point input JSON uses a points array of [longitude, latitude] pairs. Terrain-check input
+contains origin, grid dimensions, observer and target in local ENU metres. Viewshed observers
+input contains an observers array of [longitude, latitude] pairs. Example schemas are in the
+ArcGIS architecture guide. Use:
+
+    pxl2000 arcgis elevation --points-file elevation-points.json
+    pxl2000 arcgis terrain-check --points-file terrain-request.json
+    pxl2000 arcgis viewshed-submit --observers-file observers.json
+    pxl2000 arcgis viewshed-status JOB_ID
+    pxl2000 arcgis viewshed-result JOB_ID
+
+Live elevation and viewshed services can consume credits. Esri's current Elevation at-many-points
+terms prohibit permanently storing returned elevation values; terrain grids are in-memory only
+and excluded from scene export. Verify all service pricing, licenses, data attribution, source
+WKIDs and vertical datums before use. No live ArcGIS account or engine renderer was exercised
+by CI; these adapters are mocked in tests. The generic engine scene contract is implemented,
+while direct native runtime/renderer bindings remain future work.
