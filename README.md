@@ -161,6 +161,19 @@ provider and does not yet control a renderer. See
 - Engine coordinate contract: right-handed Y-up, column-major matrices, [0, 1] depth. Any future adapter must validate coordinate conversion and renderer consumption.
 - **Implementation status:** the game profiles and camera-math/scout documents are specifications only. No geometric camera solver, scene-query provider, server-side scout service, or engine renderer integration is claimed yet.
 
+## Human-eye and physiological game cameras
+
+A renderer-neutral first-person camera response model now lives in `pxl2000.physiology`.
+It provides binocular eye offsets, central/peripheral FOV parameters, gaze and focus inputs,
+smoothed pupil/light adaptation, gait-driven head bob, vestibulo-ocular yaw compensation,
+motion/shake hints, and explicit comfort overrides. It is designed for engine adapters,
+including The City of the Eye, Fight-Game and other game projects.
+
+See [Human-Eye Camera System](docs/HUMAN_EYE_CAMERA_SYSTEM.md). This is a deterministic
+gameplay approximation, not clinical physiology or a renderer implementation. Hardware
+eye tracking, stereo projection, foveated rendering, and engine-specific camera rig wiring
+remain adapter responsibilities. Users can disable simulated movement and shake.
+
 ## Camera heritage, digital cinema and period production
 
 PXL Director includes an offline, curated catalog spanning early Hollywood 35mm cameras,
