@@ -92,3 +92,27 @@ def test_prompt_context_lists_ambiguous_wordnet_senses_separately(tmp_path):
     assert "OPEN_ENGLISH_WORDNET_2025" in context
     assert "crane.n.01" in context and "crane.n.02" in context
     assert "WEBSTER_1913 historical cross-reference" in context
+
+
+def test_studio_attaches_local_lexicon_context_to_generated_plan(tmp_path, monkeypatch):
+    from pxl2000.config import StudioConfig
+    from pxl2000.generation.procedural import ProceduralBackend
+    from pxl2000.studio import Studio
+
+    webster = tmp_path / "webster.jsonl"
+    wordnet = tmp_path / "wordnet.jsonl"
+    webster.write_text(json.dumps({
+        "headword": "crane", "definition": "A bird with long legs and neck.",
+    }) + "\n", encoding="utf-8")
+    wordnet.write_text("\n".join(json.dumps(x) for x in [
+        {"lemma": "crane", "pos": "n", "synset_id": "crane.n.01",
+         "definition": "large long-necked wading bird"},
+        {"lemma": "crane", "pos": "n", "synset_id": "crane.n.02",
+         "definition": "lifting machine used to move heavy objects"},
+    ]) + "\n", encoding="utf-8")
+    monkeypatch.setenv("PXL2000_WEBSTER_JSONL", str(webster))
+    monkeypatch.setenv("PXL2000_OEWN_JSONL", str(wordnet))
+    studio = Studio(ProceduralBackend(), cfg=StudioConfig())
+    plan = studio.plan("A crane lifts a container at the harbor.", duration_s=5)
+    assert "crane.n.02" in plan.lexicon_context
+    assert "WEBSTER_1913" in plan.lexicon_context
