@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ljrseals-dev/video-prompt/profiles/representation_variables.schema.json",
+  "title": "Inclusive Character and Scene Variables",
+  "description": "User-controlled variables for equitable, non-stereotyped representation across life stages and visual genres.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identity_reference": {"type": ["string", "null"]},
+        "age_by_scene": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 120}},
+        "skin_tone": {"type": ["string", "null"]},
+        "hair": {"type": ["string", "null"]},
+        "build": {"type": ["string", "null"]},
+        "voice": {"type": ["string", "null"]},
+        "personality": {"type": ["string", "null"]},
+        "wardrobe_by_period": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {"enum": ["childhood", "school", "college", "masters", "phd_research", "career", "family_and_community", "creative_practice", "military_service", "faith_and_service", "retirement"]}
+    },
+    "education": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "school_level": {"type": ["string", "null"]},
+        "college_subject": {"type": ["string", "null"]},
+        "masters_subject": {"type": ["string", "null"]},
+        "doctoral_field": {"type": ["string", "null"]},
+        "research_context": {"type": ["string", "null"]},
+        "institution_names_user_supplied": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "career": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "occupation": {"type": ["string", "null"]},
+        "industry": {"type": ["string", "null"]},
+        "tools_and_environment": {"type": "array", "items": {"type": "string"}},
+        "seniority_or_role": {"type": ["string", "null"]}
+      }
+    },
+    "creative_studio": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "studio_type": {"type": ["string", "null"]},
+        "software_and_hardware": {"type": "array", "items": {"type": "string"}},
+        "creative_disciplines": {"type": "array", "items": {"type": "string"}},
+        "workflow_beats": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "basketball": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {"type": ["string", "null"]},
+        "dominant_hand": {"enum": ["left", "right", "ambidextrous", null]},
+        "court_location": {"type": ["string", "null"]},
+        "approach_path": {"type": ["string", "null"]},
+        "jump_and_finish": {"type": ["string", "null"]},
+        "landing_and_recovery": {"type": ["string", "null"]}
+      }
+    },
+    "military_service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branch": {"type": ["string", "null"]},
+        "specialty": {"type": ["string", "null"]},
+        "service_period": {"type": ["string", "null"]},
+        "training_context": {"type": ["string", "null"]},
+        "fictional_or_verified": {"enum": ["fictional", "user_supplied", "verified", null]}
+      }
+    },
+    "faith_and_symbolism": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "faith_tradition": {"type": ["string", "null"]},
+        "user_supplied_beliefs": {"type": "array", "items": {"type": "string"}},
+        "symbolic_costume_or_motif": {"type": ["string", "null"]},
+        "service_actions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "cinematography": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "point_of_view": {"enum": ["first_person", "third_person", "mixed", null]},
+        "lens_or_focal_length": {"type": ["string", "null"]},
+        "camera_height": {"type": ["string", "null"]},
+        "movement": {"type": ["string", "null"]},
+        "frame_rate": {"type": ["string", "null"]},
+        "lighting": {"type": ["string", "null"]},
+        "shot_duration": {"type": ["string", "null"]}
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "equal_narrative_depth": {"const": true},
+        "avoid_stereotypes": {"const": true},
+        "identity_is_user_controlled": {"const": true},
+        "do_not_gate_by_race_or_ethnicity": {"const": true},
+        "cultural_specificity_requires_context": {"const": true},
+        "no_inferred_biography": {"const": true}
+      },
+      "required": ["equal_narrative_depth", "avoid_stereotypes", "identity_is_user_controlled", "do_not_gate_by_race_or_ethnicity", "cultural_specificity_requires_context", "no_inferred_biography"]
+    }
+  }
+}
