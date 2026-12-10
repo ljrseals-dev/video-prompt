@@ -101,14 +101,29 @@ def sanitize(raw: Any, req: PlanRequest) -> ShotPlan:
     if not shots:
         raise ValueError("plan has no usable shots")
 
-    # honour an explicit duration, else cap the total
-    target = req.duration_s if req.duration_s else sum(s.duration_s for s in shots)
-    target = min(target, req.max_total_s)
-    total = sum(s.duration_s for s in shots)
-    if total > 0 and abs(total - target) > 0.25:
-        k = target / total
-        for s in shots:
-            s.duration_s = min(max(s.duration_s * k, 0.5), req.max_shot_s)
+    # Honour explicit duration by making the plan contain enough model-sized shots.
+    capacity = min(req.max_total_s, req.max_shots * req.max_shot_s)
+    target = min(req.duration_s if req.duration_s else sum(s.duration_s for s in shots),
+                 capacity)
+    target = max(0.5, target)
+    if req.duration_s is not None:
+        needed = max(1, math.ceil(target / req.max_shot_s))
+        originals = list(shots)
+        shots = shots[:needed]
+        while len(shots) < needed:
+            base = originals[(len(shots) - len(originals)) % len(originals)]
+            shots.append(Shot(
+                prompt=(base.prompt + " Continue the same action and visual continuity in the next shot.")[:2000],
+                duration_s=target / needed, light_level=base.light_level,
+                aperture_f=base.aperture_f, note="continued shot for requested duration"))
+        for shot in shots:
+            shot.duration_s = target / needed
+    else:
+        total = sum(s.duration_s for s in shots)
+        if total > target and total > 0:
+            scale = target / total
+            for shot in shots:
+                shot.duration_s = min(max(shot.duration_s * scale, 0.5), req.max_shot_s)
 
     preset = req.preset or raw.get("preset")
     if preset not in PRESETS:
