@@ -41,6 +41,26 @@ def run_extended(a) -> int:
             print(json.dumps(result,indent=2)); return 0
         except Exception as exc:
             print(f"Elevation request failed: {exc}",file=sys.stderr); return 2
+
+    if a.action == "terrain-check":
+        from .elevation import fetch_local_elevation_grid
+        from .coordinates import LocalFrame
+        from .terrain import line_of_sight
+        try:
+            request=json.loads(Path(a.points_file).read_text(encoding="utf-8"))
+            origin=request["origin"]
+            frame=LocalFrame(origin["longitude_deg"],origin["latitude_deg"],origin["altitude_m"])
+            grid,meta=fetch_local_elevation_grid(frame,access_token(),
+                width_m=request["grid"]["width_m"],height_m=request["grid"]["height_m"],
+                columns=request["grid"].get("columns",10),rows=request["grid"].get("rows",10),
+                relative_to=request.get("relative_to","meanSeaLevel"))
+            report=line_of_sight(grid,tuple(request["observer"]),tuple(request["target"]),
+                samples=request.get("samples",64),clearance_m=request.get("clearance_m",0.0))
+            print(json.dumps({"terrain_line_of_sight":report,"elevation_sampling":meta,
+                "warning":"Elevation samples are ephemeral and must not be persisted."},indent=2))
+            return 0
+        except Exception as exc:
+            print(f"Terrain check failed: {exc}",file=sys.stderr); return 2
     if a.action == "viewshed-submit":
         from .viewshed import submit_viewshed
         try:
