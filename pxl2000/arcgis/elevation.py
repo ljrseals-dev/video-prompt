@@ -40,3 +40,33 @@ def fetch_elevations(points, token: str, *, relative_to: str = "meanSeaLevel",
         raise ElevationServiceError("elevation response did not match requested point count")
     return {"relative_to": relative_to, "spatial_reference": (values[0].get("spatialReference") if values else None),
             "points": values, "persistence": "ephemeral_only"}
+
+
+def fetch_local_elevation_grid(frame, token: str, *, width_m: float, height_m: float,
+                              columns: int = 10, rows: int = 10,
+                              relative_to: str = "meanSeaLevel", transport=None):
+    """Build an in-memory <=100-point local ENU grid. Do not persist this grid.
+
+    frame.altitude_m must use the same vertical datum selected by relative_to.
+    """
+    from .coordinates import local_to_wgs84
+    from .terrain import ElevationGrid
+    if not math.isfinite(width_m) or not math.isfinite(height_m) or width_m <= 0 or height_m <= 0:
+        raise ValueError("grid width and height must be positive finite metres")
+    if not 2 <= columns <= 10 or not 2 <= rows <= 10 or columns * rows > 100:
+        raise ValueError("grid dimensions must be 2..10 per axis and at most 100 samples")
+    east_values=[-width_m/2 + i*width_m/(columns-1) for i in range(columns)]
+    north_values=[-height_m/2 + j*height_m/(rows-1) for j in range(rows)]
+    coordinates=[]
+    for north in north_values:
+        for east in east_values:
+            lon,lat,_=local_to_wgs84(east,north,0.0,frame)
+            coordinates.append((lon,lat))
+    result=fetch_elevations(coordinates,token,relative_to=relative_to,transport=transport)
+    elevations=[float(p["z"])-frame.altitude_m for p in result["points"]]
+    values=tuple(tuple(elevations[j*columns:(j+1)*columns]) for j in range(rows))
+    grid=ElevationGrid(values,-width_m/2,-height_m/2,
+        width_m/(columns-1),height_m/(rows-1))
+    metadata={"sample_count":len(elevations),"relative_to":relative_to,
+        "spatial_reference":result["spatial_reference"],"persistence":"ephemeral_only"}
+    return grid,metadata
