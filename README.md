@@ -25,7 +25,8 @@ The optional ArcGIS integration provides bounded, read-only terrain, building an
 | Virtual camera | 3CCD-style image character, exposure and encoding pipeline | Creative emulation, not physical sensor calibration |
 | Generation backends | Procedural, file-based and optional local Diffusers integration | Model weights are configured separately |
 | CLI and service | Local commands and HTTP integration surfaces | Configure authentication and deployment controls |
-| Geospatial integration | ArcGIS elevation, feature layers, roads, buildings, viewshed and scene export | Live services require credentials; engine payloads are not native runtime bindings |\n
+| Geospatial integration | ArcGIS elevation, feature layers, roads, buildings, viewshed and scene export | Live services require credentials; engine payloads are not native runtime bindings |
+
 | Production metadata | Shot cards, continuity, provenance, media inspection and timeline foundations | Not a complete non-linear editor or automated semantic QA system |
 
 ## Project principles
