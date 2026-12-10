@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "camera_subject_field_guide",
+  "editorial_mode": "textbook_camera_coverage",
+  "profiles": {
+    "domino_computing": {
+      "module": "domino_computing",
+      "coverage": ["overhead-chain-master", "low-side-sequence", "high-speed-contact-detail", "overhead-completion"],
+      "continuity": ["tile-count", "spacing", "orientation", "scale", "toppling-direction"],
+      "measurement_policy": "Do not assert timings or validated computation without captured measurements."
+    },
+    "aerial_drone": {
+      "module": "aerial_drone",
+      "coverage": ["high-wide-establishing", "oblique-approach", "top-down-pass", "wide-pull-away"],
+      "operator_checks": ["local-aviation-rules", "airspace-authorization", "registration-and-remote-id-if-applicable", "visual-line-of-sight", "privacy", "people-and-property-safety"],
+      "prohibit": ["unlawful-flight-over-people", "covert-recording", "stalking", "restricted-airspace"]
+    },
+    "baby_monitor_camera": {
+      "module": "baby_monitor_camera",
+      "coverage": ["empty-nursery-establishing", "fictional-monitor-ui", "product-privacy-controls-detail", "caregiver-perspective"],
+      "demo_subject": "doll-or-empty-nursery",
+      "privacy_controls": ["unique-password", "current-firmware", "encryption", "access-control", "disable-unneeded-cloud-sharing", "guardian-consent"],
+      "safety": ["no-device-or-cord-in-crib", "no-device-within-infant-reach", "no-unsafe-sleep-advice", "no-covert-surveillance"]
+    },
+    "western_cinematography": {
+      "module": "western_cinematography",
+      "coverage": ["extreme-wide-landscape", "medium-blocking-two-shot", "natural-light-close-up", "wide-resolution-tableau"],
+      "continuity": ["wardrobe", "props", "architecture", "period-vehicles", "eyelines", "screen-direction", "horizon"],
+      "production_safety": ["non-operational-prop-firearms", "qualified-prop-handling"]
+    }
+  },
+  "global_rules": [
+    "Keep real-world drone operations subject to applicable aviation rules and operator authorization.",
+    "Treat baby-monitor examples as product demonstrations, not permission for covert recording.",
+    "Never put devices, mounts or cords inside a crib or within infant reach.",
+    "Generated scenes do not prove a domino experiment or measured computation result.",
+    "Preserve continuity and label fictional or illustrative content."
+  ]
+}
